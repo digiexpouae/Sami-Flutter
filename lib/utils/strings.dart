@@ -1,11 +1,11 @@
 // App name
-const String app_name = 'Attendance with Fingerprint';
+const String app_name = 'Attendance Fingerprint';
 
 // About page
 const String about_title = 'About';
 const String about_app_name = '$app_name';
 const String about_developer = 'Developer: MuliaTech';
-const String about_url = 'https://connectwithdev.com';
+const String about_url = 'https://muliatech.web.id/';
 const String about_desc =
     '$app_name is a app focused on fast and easy way keep track of attendance of your users and access your data of your users with website base.';
 
@@ -19,6 +19,7 @@ const String attendance_sending = 'Wait a moment...';
 const String attendance_accurate_info = 'Accuracy:';
 const String attendance_on_gps = '\nMake sure turn on your GPS.';
 const String attendance_button_info = 'Click Attend to make check';
+const String attendance_select_area = 'Please Select The Area First';
 
 // Button
 const String button_scan = 'Scan QR';
@@ -35,6 +36,8 @@ const String outside_area =
 const String select_area = "Please select area first.";
 const String not_support_fingerprint =
     "Sorry, your device not support Fingerprint.";
+const String empty_fingerprint =
+    "Can't find fingerprint, please check in settings to register your fingerprint.";
 const String check_mock = "Please wait we checking you use fake GPS or not...";
 const String fake_gps =
     "We detect you using fake GPS, please turn of your fake GPS.";
@@ -46,14 +49,22 @@ const String barcode_permission_cam_close =
     'Sorry, will you give me permission to use the camera, to scan the Qr code? Touch outside the box to close the popup. ';
 
 // Main Menu
-const String main_menu_title = '$app_name';
+const String main_menu_title_a = 'Hi';
+const String main_menu_title_b = '$app_name';
 const String main_menu_check_in = 'Check-In';
 const String main_menu_check_in_title = 'Attendance Check-In';
+const String main_menu_check_in_dec = 'Check-in for your attendance.';
 const String main_menu_check_out = 'Check-Out';
 const String main_menu_check_out_title = 'Attendance Check-Out';
+const String main_menu_check_out_dec = 'Check-out to complete your attendance.';
 const String main_menu_settings = 'Settings';
+const String main_menu_settings_dec = 'Application settings, URL and KEY.';
 const String main_menu_report = 'Report';
+const String main_menu_report_dec = 'View your attendance report.';
 const String main_menu_about = 'About';
+const String main_menu_about_dec = 'About this App.';
+const String main_menu_logout = 'Logout';
+const String main_menu_logout_dec = 'Logout of this app.';
 
 // Report page
 const String report_name = 'NAME';
@@ -82,6 +93,8 @@ const String login_failed = 'Your email or password is wrong.';
 const String login_double_check =
     'Looks like your email and password were changed. Please log in again.';
 const String login_title = 'Login';
+const String login_subtitle =
+    'Before starting, please login first \nwith your email and password.';
 const String login_empty_email = 'Email is required';
 const String login_label_email = 'Email';
 const String login_label_password = 'Password';

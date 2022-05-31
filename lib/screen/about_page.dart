@@ -1,5 +1,6 @@
 import 'package:attendancewithfingerprint/utils/strings.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AboutPage extends StatelessWidget {
   @override
@@ -23,7 +24,8 @@ class AboutPage extends StatelessWidget {
               child: Text(
                 about_app_name,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold),
+                style: GoogleFonts.quicksand(
+                    fontSize: 20.0, fontWeight: FontWeight.bold),
               ),
             ),
             SizedBox(
@@ -31,18 +33,18 @@ class AboutPage extends StatelessWidget {
             ),
             Text(
               about_developer,
-              style: TextStyle(fontSize: 13.0, color: Colors.grey),
+              style: GoogleFonts.quicksand(fontSize: 13.0, color: Colors.grey),
             ),
             Text(
               about_url,
-              style: TextStyle(fontSize: 13.0, color: Colors.grey),
+              style: GoogleFonts.quicksand(fontSize: 13.0, color: Colors.grey),
             ),
             SizedBox(
               height: 20.0,
             ),
             Text(
               about_desc,
-              style: TextStyle(fontSize: 15.0, color: Colors.grey),
+              style: GoogleFonts.quicksand(fontSize: 15.0, color: Colors.grey),
               textAlign: TextAlign.center,
             ),
           ],

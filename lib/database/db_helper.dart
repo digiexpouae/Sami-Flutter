@@ -119,4 +119,19 @@ class DbHelper {
     }
     return employees;
   }
+
+  // Get All attendance
+  Future<List<Attendance>> filterByDateAttendances(
+      String dateFrom, String dateTo) async {
+    final db = await database;
+    List<Map> maps = await db.rawQuery(
+        "SELECT * FROM $tableAttendance WHERE date BETWEEN '$dateFrom' AND '$dateTo'  ORDER BY date(date) DESC, time(time) DESC");
+    List<Attendance> employees = [];
+    if (maps.length > 0) {
+      for (int i = 0; i < maps.length; i++) {
+        employees.add(Attendance.fromMap(maps[i]));
+      }
+    }
+    return employees;
+  }
 }

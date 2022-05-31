@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:progress_dialog/progress_dialog.dart';
 import 'package:rflutter_alert/rflutter_alert.dart';
@@ -50,9 +51,9 @@ class _AttendancePageState extends State<AttendancePage> {
       getKey,
       getQrId,
       getQuery,
-      getPath = '/api/attendance/apiSaveAttendance',
+      getPath = 'api/attendance/apiSaveAttendance',
       mAccuracy,
-      getPathArea = '/api/area/index';
+      getPathArea = 'api/area/index';
 
   var getId, _value;
   bool _isMockLocation, clickButton = false;
@@ -63,6 +64,7 @@ class _AttendancePageState extends State<AttendancePage> {
   var subscription;
   double setAccuracy = 200.0;
 
+  // Arr area
   List dataArea = [];
 
   @override
@@ -81,6 +83,7 @@ class _AttendancePageState extends State<AttendancePage> {
     super.dispose();
   }
 
+  // Getting area via API
   getAreaApi() async {
     pr.show();
     final uri = utils.getRealUrl(getUrl, getPathArea);
@@ -102,6 +105,7 @@ class _AttendancePageState extends State<AttendancePage> {
     });
   }
 
+  // Checking Mock (fake GPS)
   checkMockInfo() async {
     try {
       TrustLocation.onChange
@@ -113,9 +117,7 @@ class _AttendancePageState extends State<AttendancePage> {
 
   // Get latitude longitude
   _getCurrentLocation() {
-    subscription = Geolocator
-        .getPositionStream()
-        .listen((position) {
+    subscription = Geolocator.getPositionStream().listen((position) {
       if (mounted) {
         setState(() {
           _currentPosition = position;
@@ -157,19 +159,6 @@ class _AttendancePageState extends State<AttendancePage> {
   // Send data post via http
   sendData() async {
     pr.show();
-
-    if (_value == null) {
-      Future.delayed(Duration(seconds: 0)).then((value) {
-        setState(() {
-          pr.hide();
-
-          utils.showAlertDialog(
-              select_area, "warning", AlertType.warning, _scaffoldKey, true);
-        });
-      });
-
-      return;
-    }
 
     // Get info for attendance
     var dataKey = getKey;
@@ -328,12 +317,25 @@ class _AttendancePageState extends State<AttendancePage> {
     bool isAuthenticated = false;
     try {
       isAuthenticated = await _localAuthentication.authenticate(
-        localizedReason: "Please authenticate to attending",
-        useErrorDialogs: true,
-        stickyAuth: true,
+        localizedReason: "Authenticate to attending",
+        options: const AuthenticationOptions(
+          useErrorDialogs: true,
+          stickyAuth: true,
+          biometricOnly: true,
+        ),
       );
     } on PlatformException catch (e) {
       print(e);
+      Future.delayed(Duration(seconds: 0)).then((value) {
+        setState(() {
+          pr.hide();
+
+          utils.showAlertDialog(empty_fingerprint, "warning", AlertType.warning,
+              _scaffoldKey, true);
+        });
+      });
+
+      return false;
     }
 
     if (!mounted) return;
@@ -343,6 +345,7 @@ class _AttendancePageState extends State<AttendancePage> {
     }
   }
 
+  // This function is about checking if the user uses Mock (Fake GPS) to make attendance
   checkMockIsNull() async {
     // Check if user click button attendance
     if (clickButton) {
@@ -392,17 +395,45 @@ class _AttendancePageState extends State<AttendancePage> {
             }
           });
 
+          // Check if area is not empty
+          if (_value == null) {
+            Future.delayed(Duration(seconds: 0)).then((value) {
+              setState(() {
+                pr.hide();
+
+                utils.showAlertDialog(select_area, "warning", AlertType.warning,
+                    _scaffoldKey, true);
+              });
+            });
+
+            return;
+          }
+
           // If already get mock will continue show biometric
           if (await _isBiometricAvailable()) {
             await _getListOfBiometricTypes();
             await _authenticateUser();
           } else {
-            utils.showAlertDialog(not_support_fingerprint, "warning",
-                AlertType.warning, _scaffoldKey, true);
+            Future.delayed(Duration(seconds: 0)).then((value) {
+              setState(() {
+                pr.hide();
+
+                utils.showAlertDialog(not_support_fingerprint, "warning",
+                    AlertType.warning, _scaffoldKey, true);
+              });
+            });
+
+            return;
           }
         });
       }
     }
+  }
+
+  // Show snackBar
+  getSnackBar(String messageSnackBar) {
+    return ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(messageSnackBar)));
   }
 
   @override
@@ -434,6 +465,7 @@ class _AttendancePageState extends State<AttendancePage> {
     checkMockIsNull();
 
     return Scaffold(
+      backgroundColor: Color(0xFFF1F4F8),
       key: _scaffoldKey,
       appBar: AppBar(
         title: Text(widget.title),
@@ -447,8 +479,11 @@ class _AttendancePageState extends State<AttendancePage> {
               child: Column(
                 children: [
                   Text(
-                    'Please Select Area',
-                    style: TextStyle(color: Colors.grey[600], fontSize: 14.0),
+                    attendance_select_area,
+                    style: GoogleFonts.quicksand(
+                        color: Colors.grey[600],
+                        fontSize: 16.0,
+                        fontWeight: FontWeight.w600),
                     textAlign: TextAlign.center,
                   ),
                   DropdownButton(
@@ -471,32 +506,32 @@ class _AttendancePageState extends State<AttendancePage> {
             ),
             Container(
               margin: EdgeInsets.all(20.0),
-                width: double.infinity,
-                height: 50.0,
-                child: ElevatedButton(
-                  onPressed: () {
-                    clickButton = true;
-                  },
-                  style: ElevatedButton.styleFrom(
-                    primary: Color(0xFFf7c846),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18.0),
-                      ),
+              width: double.infinity,
+              height: 60.0,
+              child: ElevatedButton(
+                onPressed: () {
+                  clickButton = true;
+                },
+                style: ElevatedButton.styleFrom(
+                  primary: Color(0xFF003D84),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18.0),
                   ),
-
-                  child: Text(button_scan_attend),
                 ),
+                child: Text(button_scan_attend),
+              ),
             ),
             Text(
               '$attendance_button_info-$getQuery.',
-              style: TextStyle(color: Colors.grey, fontSize: 12.0),
+              style: GoogleFonts.quicksand(color: Colors.grey, fontSize: 12.0),
             ),
             SizedBox(
               height: 20.0,
             ),
             Text(
               '$attendance_accurate_info $mAccuracy $attendance_on_gps',
-              style: TextStyle(color: Colors.grey[600], fontSize: 14.0),
+              style: GoogleFonts.quicksand(
+                  color: Colors.grey[800], fontSize: 14.0),
               textAlign: TextAlign.center,
             ),
           ],

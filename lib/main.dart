@@ -13,10 +13,11 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: main_title,
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        primaryColor: Colors.blue,
-        visualDensity: VisualDensity.adaptivePlatformDensity,
+      theme: ThemeData.light().copyWith(
+        colorScheme: ColorScheme.fromSwatch().copyWith(
+          // change the appbar color
+          primary: Color(0xFF0E67B4),
+        ),
       ),
       home: ScanQrPage(),
     );

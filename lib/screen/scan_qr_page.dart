@@ -8,6 +8,7 @@ import 'package:attendancewithfingerprint/utils/strings.dart';
 import 'package:barcode_scan2/barcode_scan2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:rflutter_alert/rflutter_alert.dart';
 
 import '../utils/utils.dart';
@@ -112,7 +113,7 @@ class _ScanQrPageState extends State<ScanQrPage> {
     if (_isAlreadyDoSettings == 'no') {
       return MaterialApp(
         home: Scaffold(
-          backgroundColor: Color(0xff3f6ae0),
+          backgroundColor: Color(0xFF0E67B4),
           key: _scaffoldKey,
           body: Container(
             margin: EdgeInsets.all(40.0),
@@ -120,14 +121,14 @@ class _ScanQrPageState extends State<ScanQrPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 Image(
-                  image: AssetImage('images/logo.png'),
+                  image: AssetImage('images/logo_color.png'),
                 ),
                 SizedBox(
                   height: 10.0,
                 ),
                 Text(
                   setting_welcome_title,
-                  style: TextStyle(
+                  style: GoogleFonts.quicksand(
                       fontSize: 20.0,
                       fontWeight: FontWeight.bold,
                       color: Colors.white),
@@ -138,18 +139,20 @@ class _ScanQrPageState extends State<ScanQrPage> {
                 ),
                 Text(
                   setting_desc,
-                  style: TextStyle(fontSize: 12.0, color: Colors.grey[300]),
+                  style: GoogleFonts.quicksand(
+                      fontSize: 12.0, color: Colors.grey[300]),
                   textAlign: TextAlign.center,
                 ),
                 SizedBox(
                   height: 40.0,
                 ),
                 ElevatedButton(
-                  onPressed:() => scan(),
+                  onPressed: () => scan(),
                   style: ElevatedButton.styleFrom(
-                    primary: Color(0xFFf7c846),
+                    primary: Color(0xFF003D84),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18.0),),
+                      borderRadius: BorderRadius.circular(18.0),
+                    ),
                   ),
                   child: Text(button_scan),
                 ),
@@ -161,10 +164,10 @@ class _ScanQrPageState extends State<ScanQrPage> {
     }
 
     return Container(
-      color: Colors.blue,
+      color: Color(0xFF0E67B4),
       child: Center(
         child: Image(
-          image: AssetImage('images/logo.png'),
+          image: AssetImage('images/logo_color.png'),
         ),
       ),
     );

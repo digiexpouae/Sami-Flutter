@@ -3,6 +3,7 @@ import 'package:attendancewithfingerprint/screen/main_menu_page.dart';
 import 'package:attendancewithfingerprint/utils/strings.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:progress_dialog/progress_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -132,8 +133,8 @@ class _LoginPageState extends State<LoginPage> {
 
   // Show snackBar
   getSnackBar(String messageSnackBar) {
-    return
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(messageSnackBar)));
+    return ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(messageSnackBar)));
   }
 
   // Save the data from json data
@@ -194,102 +195,78 @@ class _LoginPageState extends State<LoginPage> {
       case LoginStatus.notSignIn:
         return Scaffold(
           key: _scaffoldKey,
-          appBar: AppBar(
-            title: Text(login_title),
-          ),
-          body: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Column(
-                children: [
-                  Container(
-                    margin: EdgeInsets.only(top: 30.0),
-                    child: Image(
-                      image: AssetImage('images/logo.png'),
+          backgroundColor: Color(0xFF0E67B4),
+          body: SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.max,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Column(
+                  children: [
+                    Container(
+                      margin: EdgeInsets.only(top: 100.0),
+                      child: Image(
+                        image: AssetImage('images/logo_trans.png'),
+                      ),
                     ),
-                  ),
-                  SizedBox(
-                    height: 20.0,
-                  ),
-                  Container(
-                    child: Text(
-                      login_title,
-                      style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 18.0,
-                          fontWeight: FontWeight.bold),
+                    SizedBox(
+                      height: 20.0,
                     ),
-                  ),
-                ],
-              ),
-              Expanded(
-                child: Container(
-                  margin: EdgeInsets.fromLTRB(20.0, 0.0, 20.0, 0.0),
-                  child: Form(
-                    key: _key,
-                    child: ListView(
-                      padding: EdgeInsets.all(16.0),
-                      children: <Widget>[
-                        TextFormField(
-                          validator: (e) {
-                            var message;
-                            if (e.isEmpty) {
-                              message = login_empty_email;
-                            }
-                            return message;
-                          },
-                          onSaved: (e) => email = e,
-                          decoration: InputDecoration(
-                            labelText: login_label_email,
-                          ),
-                        ),
-                        TextFormField(
-                          validator: (e) {
-                            var message;
-                            if (e.isEmpty) {
-                              message = login_empty_password;
-                            }
-                            return message;
-                          },
-                          obscureText: _secureText,
-                          onSaved: (e) => pass = e,
-                          decoration: InputDecoration(
-                            labelText: login_label_password,
-                            suffixIcon: IconButton(
-                              onPressed: showHide,
-                              icon: Icon(_secureText
-                                  ? Icons.visibility_off
-                                  : Icons.visibility),
-                            ),
-                          ),
-                        ),
-                        Container(
-                          margin: EdgeInsets.only(top: 20.0),
-                          width: double.infinity,
-                          height: 50,
-                          child: ElevatedButton(
-                            onPressed: () {
-                              FocusScope.of(context).requestFocus(FocusNode());
-                              check();
-                            },
-                            style: ElevatedButton.styleFrom(
-                              primary: Colors.blue,
-                              shape: RoundedRectangleBorder(
+                    Container(
+                      child: Text(
+                        login_subtitle,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.quicksand(
+                            color: Colors.white,
+                            fontSize: 15.0,
+                            fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+                Expanded(
+                  child: Container(
+                    margin: EdgeInsets.fromLTRB(20.0, 0.0, 20.0, 0.0),
+                    child: Form(
+                      key: _key,
+                      child: ListView(
+                        padding: EdgeInsets.all(16.0),
+                        children: <Widget>[
+                          inputLogin(true, email, login_label_email,
+                              login_empty_email),
+                          SizedBox(height: 20),
+                          inputLogin(false, pass, login_label_password,
+                              login_empty_password),
+                          Container(
+                            margin: EdgeInsets.only(top: 20.0),
+                            width: double.infinity,
+                            height: 60,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                FocusScope.of(context)
+                                    .requestFocus(FocusNode());
+                                check();
+                              },
+                              style: ElevatedButton.styleFrom(
+                                primary: Color(0xFF003D84),
+                                shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(18.0),
-                                  side: BorderSide(color: Colors.blue),),
+                                  side: BorderSide(color: Color(0xFF003D84)),
+                                ),
+                              ),
+                              child: Text(login_button),
                             ),
-                            child: Text(login_button),
                           ),
-                        ),
-                        SizedBox(
-                          height: 10.0,
-                        ),
-                      ],
+                          SizedBox(
+                            height: 10.0,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
         break;
@@ -301,19 +278,57 @@ class _LoginPageState extends State<LoginPage> {
           backgroundColor: Colors.blue,
           key: _scaffoldKey,
           body: Container(
-            color: Colors.blue,
+            color: Color(0xFF0E67B4),
             child: Center(
-              child: Container(
-                height: 100.0,
-                width: 100.0,
-                child: Image(
-                  image: AssetImage('images/logo.png'),
-                ),
+              child: Image(
+                image: AssetImage('images/logo_color.png'),
               ),
             ),
           ),
         );
         break;
     }
+  }
+
+  TextFormField inputLogin(
+      bool isEmail, String value, String label, String messageError) {
+    return TextFormField(
+      style: GoogleFonts.quicksand(color: Colors.white),
+      validator: (e) {
+        var message;
+        if (e.isEmpty) {
+          message = messageError;
+        }
+        return message;
+      },
+      onSaved: (e) {
+        if (isEmail) email = e;
+        if (!isEmail) pass = e;
+      },
+      obscureText: !isEmail ? _secureText : false,
+      decoration: InputDecoration(
+        labelText: label,
+        hintStyle: GoogleFonts.quicksand(color: Colors.white),
+        labelStyle: TextStyle(color: Colors.white),
+        suffixIcon: !isEmail
+            ? IconButton(
+                onPressed: showHide,
+                icon:
+                    Icon(_secureText ? Icons.visibility_off : Icons.visibility),
+              )
+            : null,
+        focusedBorder: OutlineInputBorder(
+          borderSide: const BorderSide(color: Colors.white, width: 2.0),
+          borderRadius: BorderRadius.circular(25.0),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(
+            color: Color(0xFFDBE2E7),
+            width: 2,
+          ),
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+    );
   }
 }

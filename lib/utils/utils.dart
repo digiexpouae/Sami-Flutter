@@ -65,4 +65,16 @@ class Utils {
     }
     return realUrl;
   }
+
+  // Get date calender
+  DateTime selectedDate = DateTime.now();
+
+  Future<DateTime> selectDate(BuildContext context, DateTime start) async {
+    final DateTime picked = await showDatePicker(
+        context: context,
+        initialDate: selectedDate,
+        firstDate: start,
+        lastDate: DateTime(DateTime.now().add(new Duration(days: 7305)).year));
+    return picked;
+  }
 }

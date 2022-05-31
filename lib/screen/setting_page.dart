@@ -5,9 +5,9 @@ import 'package:attendancewithfingerprint/database/db_helper.dart';
 import 'package:attendancewithfingerprint/model/settings.dart';
 import 'package:attendancewithfingerprint/utils/strings.dart';
 import 'package:barcode_scan2/barcode_scan2.dart';
-import 'package:barcode_scan2/barcode_scan2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:rflutter_alert/rflutter_alert.dart';
 
 import '../utils/utils.dart';
@@ -75,6 +75,7 @@ class _SettingPageState extends State<SettingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Color(0xFFF1F4F8),
       key: _scaffoldKey,
       appBar: AppBar(
         title: Text(setting_title),
@@ -85,22 +86,13 @@ class _SettingPageState extends State<SettingPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            Container(
-              width: double.infinity,
-              height: 100.0,
-              child: Image(
-                image: AssetImage('images/logo.png'),
-              ),
-            ),
-            SizedBox(
-              height: 40.0,
-            ),
             ElevatedButton(
-              onPressed:() => scan(),
+              onPressed: () => scan(),
               style: ElevatedButton.styleFrom(
-                primary: Color(0xFFf7c846),
+                primary: Color(0xFF003D84),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18.0),),
+                  borderRadius: BorderRadius.circular(18.0),
+                ),
               ),
               child: Text(button_scan),
             ),
@@ -109,7 +101,7 @@ class _SettingPageState extends State<SettingPage> {
             ),
             Text(
               setting_info,
-              style: TextStyle(color: Colors.grey, fontSize: 12.0),
+              style: GoogleFonts.quicksand(color: Colors.grey, fontSize: 12.0),
               textAlign: TextAlign.center,
             ),
           ],
