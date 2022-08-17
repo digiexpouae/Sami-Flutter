@@ -374,6 +374,8 @@ class _AttendancePageState extends State<AttendancePage> {
           }
         });
       } else if (_isMockLocation == true) {
+        // If there user use mock location means uses fake gps
+        // Will show warning alert
         Future.delayed(Duration(seconds: 0)).then((value) {
           // Detect mock is true, mean user use fake gps
           setState(() {
@@ -387,6 +389,8 @@ class _AttendancePageState extends State<AttendancePage> {
               fake_gps, "warning", AlertType.warning, _scaffoldKey, true);
         });
       } else {
+        // If user not use fake gps
+        // Continue to check area location if already choosed
         Future.delayed(Duration(seconds: 0)).then((value) async {
           setState(() {
             clickButton = false;

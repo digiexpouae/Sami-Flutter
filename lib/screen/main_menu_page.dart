@@ -1,4 +1,4 @@
-import 'package:android_intent/android_intent.dart';
+import 'package:android_intent_plus/android_intent.dart';
 import 'package:attendancewithfingerprint/screen/attendance_page.dart';
 import 'package:attendancewithfingerprint/screen/login_page.dart';
 import 'package:attendancewithfingerprint/screen/report_page.dart';
