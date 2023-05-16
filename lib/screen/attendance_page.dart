@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:progress_dialog/progress_dialog.dart';
+import 'package:progress_dialog_null_safe/progress_dialog_null_safe.dart';
 import 'package:rflutter_alert/rflutter_alert.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trust_location/trust_location.dart';
@@ -444,7 +444,7 @@ class _AttendancePageState extends State<AttendancePage> {
   Widget build(BuildContext context) {
     // Show progress
     pr = ProgressDialog(context,
-        isDismissible: false, type: ProgressDialogType.Normal);
+        isDismissible: false, type: ProgressDialogType.normal);
     // Style progress
     pr.style(
       message: attendance_sending,
@@ -517,7 +517,7 @@ class _AttendancePageState extends State<AttendancePage> {
                   clickButton = true;
                 },
                 style: ElevatedButton.styleFrom(
-                  primary: Color(0xFF003D84),
+                  backgroundColor: Color(0xFF003D84),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18.0),
                   ),

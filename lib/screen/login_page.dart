@@ -4,7 +4,7 @@ import 'package:attendancewithfingerprint/utils/strings.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:progress_dialog/progress_dialog.dart';
+import 'package:progress_dialog_null_safe/progress_dialog_null_safe.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginPage extends StatefulWidget {
@@ -174,7 +174,7 @@ class _LoginPageState extends State<LoginPage> {
   // ignore: missing_return
   Widget build(BuildContext context) {
     // Show progress
-    pr = new ProgressDialog(context, type: ProgressDialogType.Normal);
+    pr = new ProgressDialog(context, type: ProgressDialogType.normal);
     // Style progress
     pr.style(
         message: login_checking_progress,
@@ -248,7 +248,7 @@ class _LoginPageState extends State<LoginPage> {
                                 check();
                               },
                               style: ElevatedButton.styleFrom(
-                                primary: Color(0xFF003D84),
+                                backgroundColor: Color(0xFF003D84),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(18.0),
                                   side: BorderSide(color: Color(0xFF003D84)),

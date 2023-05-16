@@ -149,7 +149,7 @@ class _ScanQrPageState extends State<ScanQrPage> {
                 ElevatedButton(
                   onPressed: () => scan(),
                   style: ElevatedButton.styleFrom(
-                    primary: Color(0xFF003D84),
+                    backgroundColor: Color(0xFF003D84),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18.0),
                     ),
