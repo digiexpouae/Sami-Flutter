@@ -19,8 +19,8 @@ import '../model/settings.dart';
 import '../utils/utils.dart';
 
 class AttendancePage extends StatefulWidget {
-  final String query;
-  final String title;
+  final String? query;
+  final String? title;
 
   AttendancePage({this.query, this.title});
 
@@ -30,7 +30,7 @@ class AttendancePage extends StatefulWidget {
 
 class _AttendancePageState extends State<AttendancePage> {
   // Progress dialog
-  ProgressDialog pr;
+  late ProgressDialog pr;
 
   final LocalAuthentication _localAuthentication = LocalAuthentication();
 
@@ -41,13 +41,13 @@ class _AttendancePageState extends State<AttendancePage> {
   Utils utils = Utils();
 
   // Model settings
-  Settings settings;
+  Settings? settings;
 
   // Global key scaffold
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   // String
-  String getUrl,
+  String? getUrl,
       getKey,
       getQrId,
       getQuery,
@@ -56,16 +56,16 @@ class _AttendancePageState extends State<AttendancePage> {
       getPathArea = 'api/area/index';
 
   var getId, _value;
-  bool _isMockLocation, clickButton = false;
+  bool? _isMockLocation, clickButton = false;
 
   // Geolocation
-  Position _currentPosition;
+  late Position _currentPosition;
   final Geolocator geoLocator = Geolocator();
-  var subscription;
+  late var subscription;
   double setAccuracy = 200.0;
 
   // Arr area
-  List dataArea = [];
+  List? dataArea = [];
 
   @override
   void initState() {
@@ -86,7 +86,7 @@ class _AttendancePageState extends State<AttendancePage> {
   // Getting area via API
   getAreaApi() async {
     pr.show();
-    final uri = utils.getRealUrl(getUrl, getPathArea);
+    final uri = utils.getRealUrl(getUrl!, getPathArea);
     Dio dio = Dio();
     final response = await dio.get(uri);
 
@@ -175,7 +175,7 @@ class _AttendancePageState extends State<AttendancePage> {
     };
 
     // Sending the data to server
-    final uri = utils.getRealUrl(getUrl, getPath);
+    final uri = utils.getRealUrl(getUrl!, getPath);
     Dio dio = Dio();
     FormData formData = FormData.fromMap(body);
     final response = await dio.post(uri, data: formData);
@@ -201,7 +201,7 @@ class _AttendancePageState extends State<AttendancePage> {
             subscription.cancel();
             pr.hide();
             Alert(
-              context: _scaffoldKey.currentContext,
+              context: _scaffoldKey.currentContext!,
               type: AlertType.success,
               title: "Success",
               desc: "$attendance_show_alert-$dataQuery $attendance_success_ms",
@@ -335,7 +335,7 @@ class _AttendancePageState extends State<AttendancePage> {
         });
       });
 
-      return false;
+      return;
     }
 
     if (!mounted) return;
@@ -348,7 +348,7 @@ class _AttendancePageState extends State<AttendancePage> {
   // This function is about checking if the user uses Mock (Fake GPS) to make attendance
   checkMockIsNull() async {
     // Check if user click button attendance
-    if (clickButton) {
+    if (clickButton!) {
       // Check mock is already get status
       if (_isMockLocation == null) {
         Future.delayed(Duration(seconds: 0)).then((value) {
@@ -472,7 +472,7 @@ class _AttendancePageState extends State<AttendancePage> {
       backgroundColor: Color(0xFFF1F4F8),
       key: _scaffoldKey,
       appBar: AppBar(
-        title: Text(widget.title),
+        title: Text(widget.title!),
       ),
       body: Center(
         child: Column(
@@ -491,13 +491,13 @@ class _AttendancePageState extends State<AttendancePage> {
                     textAlign: TextAlign.center,
                   ),
                   DropdownButton(
-                    items: dataArea.map((item) {
+                    items: dataArea!.map((item) {
                       return DropdownMenuItem(
                         child: Text(item['name']),
                         value: item['id'].toString(),
                       );
                     }).toList(),
-                    onChanged: (newVal) {
+                    onChanged: (dynamic newVal) {
                       setState(() {
                         _value = newVal;
                       });
@@ -522,7 +522,7 @@ class _AttendancePageState extends State<AttendancePage> {
                     borderRadius: BorderRadius.circular(18.0),
                   ),
                 ),
-                child: Text(button_scan_attend),
+                child: Text(button_scan_attend + getQuery!),
               ),
             ),
             Text(

@@ -23,7 +23,7 @@ class _ScanQrPageState extends State<ScanQrPage> {
   Utils utils = Utils();
   final GlobalKey<ScaffoldState> _scaffoldKey = new GlobalKey<ScaffoldState>();
   String _barcode = "";
-  Settings settings;
+  late Settings settings;
   String _isAlreadyDoSettings = 'loading';
 
   Future scan() async {
@@ -37,8 +37,8 @@ class _ScanQrPageState extends State<ScanQrPage> {
       // Check the type of barcode
       if (data['url'] != null && data['key'] != null) {
         // Decode the json data form QR
-        String getUrl = data['url'];
-        String getKey = data['key'];
+        String? getUrl = data['url'];
+        String? getKey = data['key'];
 
         // Set the url and key
         settings = Settings(url: getUrl, key: getKey);

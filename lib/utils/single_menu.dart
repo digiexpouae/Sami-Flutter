@@ -4,13 +4,13 @@ import 'package:google_fonts/google_fonts.dart';
 class SingleMenu extends StatelessWidget {
   final IconData icon;
   final String menuName;
-  final Color color;
+  final Color? color;
   final action;
-  final String decName;
+  final String? decName;
 
   SingleMenu(
-      {@required this.icon,
-      @required this.menuName,
+      {required this.icon,
+      required this.menuName,
       this.color,
       this.action,
       this.decName});
@@ -63,7 +63,7 @@ class SingleMenu extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  decName,
+                  decName!,
                   textAlign: TextAlign.left,
                   style: GoogleFonts.quicksand(
                       fontSize: 12,

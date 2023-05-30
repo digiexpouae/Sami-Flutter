@@ -23,7 +23,7 @@ const String attendance_select_area = 'Please Select The Area First';
 
 // Button
 const String button_scan = 'Scan QR';
-const String button_scan_attend = 'Attend';
+const String button_scan_attend = 'Check-';
 
 // Barcode camera
 const String format_barcode_wrong = 'The format of barcode is wrong.';

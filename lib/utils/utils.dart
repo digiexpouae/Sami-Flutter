@@ -25,7 +25,7 @@ class Utils {
       GlobalKey<ScaffoldState> _scaffoldKey, bool isAnyButton) {
     if (isAnyButton == true) {
       Alert(
-        context: _scaffoldKey.currentContext,
+        context: _scaffoldKey.currentContext!,
         style: alertStyle,
         type: alertType,
         title: title,
@@ -36,14 +36,14 @@ class Utils {
               ok_text,
               style: TextStyle(color: Colors.white, fontSize: 20),
             ),
-            onPressed: () => Navigator.pop(_scaffoldKey.currentContext),
+            onPressed: () => Navigator.pop(_scaffoldKey.currentContext!),
             width: 120,
           )
         ],
       ).show();
     } else {
       Alert(
-        context: _scaffoldKey.currentContext,
+        context: _scaffoldKey.currentContext!,
         style: alertStyle,
         type: alertType,
         title: title,
@@ -54,14 +54,14 @@ class Utils {
   }
 
   // Get the url, and this function will check if the last is any slash (/) or not
-  getRealUrl(String url, String path) {
+  getRealUrl(String url, String? path) {
     var realUrl;
     var count = url.length - 1;
     var getLast = url[count];
     if (getLast == '/') {
-      realUrl = url + '' + path;
+      realUrl = url + '' + path!;
     } else {
-      realUrl = url + '/' + path;
+      realUrl = url + '/' + path!;
     }
     return realUrl;
   }
@@ -69,8 +69,8 @@ class Utils {
   // Get date calender
   DateTime selectedDate = DateTime.now();
 
-  Future<DateTime> selectDate(BuildContext context, DateTime start) async {
-    final DateTime picked = await showDatePicker(
+  Future<DateTime?> selectDate(BuildContext context, DateTime start) async {
+    final DateTime? picked = await showDatePicker(
         context: context,
         initialDate: selectedDate,
         firstDate: start,

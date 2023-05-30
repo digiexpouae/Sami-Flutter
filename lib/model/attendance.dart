@@ -11,11 +11,11 @@ String attendanceToJson(Attendance data) {
 }
 
 class Attendance {
-  int id;
-  String date;
-  String time;
-  String location;
-  String type;
+  int? id;
+  String? date;
+  String? time;
+  String? location;
+  String? type;
 
   Attendance({this.id, this.date, this.time, this.location, this.type});
 

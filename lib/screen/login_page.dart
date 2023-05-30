@@ -16,7 +16,7 @@ enum LoginStatus { notSignIn, signIn, doubleCheck }
 
 class _LoginPageState extends State<LoginPage> {
   LoginStatus _loginStatus = LoginStatus.notSignIn;
-  String email, pass, isLogged, getUrl, getKey;
+  String? email, pass, isLogged, getUrl, getKey;
   String statusLogged = 'logged';
   String getPath = '/api/login';
   final _key = GlobalKey<FormState>();
@@ -24,7 +24,7 @@ class _LoginPageState extends State<LoginPage> {
   bool _secureText = true;
 
   // Progress dialog
-  ProgressDialog pr;
+  late ProgressDialog pr;
 
   // Database
   DbHelper dbHelper = DbHelper();
@@ -46,7 +46,7 @@ class _LoginPageState extends State<LoginPage> {
 
   // Check if all data is ok, will submit the form via API
   check() {
-    final form = _key.currentState;
+    final form = _key.currentState!;
     if (form.validate()) {
       form.save();
       login('clickButton');
@@ -66,7 +66,7 @@ class _LoginPageState extends State<LoginPage> {
 
   // Function communicate with the server via API
   login(String fromWhere) async {
-    var urlLogin = getUrl + getPath;
+    var urlLogin = getUrl! + getPath;
     if (fromWhere == 'clickButton') pr.show();
 
     Dio dio = new Dio();
@@ -78,19 +78,19 @@ class _LoginPageState extends State<LoginPage> {
     var data = response.data;
 
     // Get the message data from json
-    String message = data['message'];
+    String? message = data['message'];
 
     // Check if success
     if (message == "success") {
-      int role = data['user']['role'];
+      int? role = data['user']['role'];
       if (role == 1 || role == 4) {
         setState(() {
           getSnackBar(login_wrong_role);
         });
       } else {
         isLogged = statusLogged;
-        String email = data['user']['email'];
-        int userId = data['user']['id'];
+        String? email = data['user']['email'];
+        int? userId = data['user']['id'];
 
         setState(() {
           _loginStatus = LoginStatus.signIn;
@@ -125,10 +125,10 @@ class _LoginPageState extends State<LoginPage> {
 
   removePref() async {
     SharedPreferences preferences = await SharedPreferences.getInstance();
-    preferences.setString("status", null);
-    preferences.setString("email", null);
-    preferences.setString("password", null);
-    preferences.setInt("id", null);
+    preferences.remove("status");
+    preferences.remove("email");
+    preferences.remove("password");
+    preferences.remove("id");
   }
 
   // Show snackBar
@@ -138,14 +138,14 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   // Save the data from json data
-  savePref(String getStatus, String getEmployeeId, String getPassword,
-      int getUserId) async {
+  savePref(String? getStatus, String? getEmployeeId, String? getPassword,
+      int? getUserId) async {
     SharedPreferences preferences = await SharedPreferences.getInstance();
     setState(() {
-      preferences.setString("status", getStatus);
-      preferences.setString("email", getEmployeeId);
-      preferences.setString("password", getPassword);
-      preferences.setInt("id", getUserId);
+      preferences.setString("status", getStatus!);
+      preferences.setString("email", getEmployeeId!);
+      preferences.setString("password", getPassword!);
+      preferences.setInt("id", getUserId!);
     });
   }
 
@@ -269,10 +269,8 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
         );
-        break;
       case LoginStatus.signIn:
         return MainMenuPage();
-        break;
       case LoginStatus.doubleCheck:
         return Scaffold(
           backgroundColor: Colors.blue,
@@ -286,17 +284,16 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
         );
-        break;
     }
   }
 
   TextFormField inputLogin(
-      bool isEmail, String value, String label, String messageError) {
+      bool isEmail, String? value, String label, String messageError) {
     return TextFormField(
       style: GoogleFonts.quicksand(color: Colors.white),
       validator: (e) {
         var message;
-        if (e.isEmpty) {
+        if (e!.isEmpty) {
           message = messageError;
         }
         return message;

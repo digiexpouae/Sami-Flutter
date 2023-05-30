@@ -11,9 +11,9 @@ String settingsToJson(Settings data) {
 }
 
 class Settings {
-  int id;
-  String url;
-  String key;
+  int? id;
+  String? url;
+  String? key;
 
   Settings({this.id, this.url, this.key});
 

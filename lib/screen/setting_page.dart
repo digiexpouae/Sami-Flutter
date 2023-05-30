@@ -22,7 +22,7 @@ class _SettingPageState extends State<SettingPage> {
   Utils utils = Utils();
   final GlobalKey<ScaffoldState> _scaffoldKey = new GlobalKey<ScaffoldState>();
   String _barcode = "";
-  Settings settings;
+  late Settings settings;
 
   Future scan() async {
     try {
@@ -35,8 +35,8 @@ class _SettingPageState extends State<SettingPage> {
 
       if (data['url'] != null && data['key'] != null) {
         // Decode the json data form QR
-        String getUrl = data['url'];
-        String getKey = data['key'];
+        String? getUrl = data['url'];
+        String? getKey = data['key'];
 
         // Set the url and key
         settings = Settings(id: 1, url: getUrl, key: getKey);

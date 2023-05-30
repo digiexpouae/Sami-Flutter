@@ -27,7 +27,7 @@ class Menu extends StatefulWidget {
 }
 
 class _MenuState extends State<Menu> {
-  String getEmail = "";
+  String? getEmail = "";
 
   @override
   void initState() {
@@ -127,7 +127,7 @@ class _MenuState extends State<Menu> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            main_menu_title_a + " " + getEmail + ",",
+                            main_menu_title_a + " " + getEmail! + ",",
                             style: GoogleFonts.quicksand(
                                 fontSize: 13.0,
                                 color: Colors.white,

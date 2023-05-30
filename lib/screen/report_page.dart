@@ -13,9 +13,9 @@ class ReportPage extends StatefulWidget {
 
 class _ReportPageState extends State<ReportPage> {
   DbHelper dbHelper = DbHelper();
-  Future<List<Attendance>> attendances;
-  String dateFromVal, dateToVal;
-  int totalData = 0;
+  Future<List<Attendance>>? attendances;
+  String? dateFromVal, dateToVal;
+  int? totalData = 0;
 
   TextEditingController dateFrom = TextEditingController();
   TextEditingController dateTo = TextEditingController();
@@ -41,7 +41,8 @@ class _ReportPageState extends State<ReportPage> {
   }
 
   _selectTheTo(BuildContext context) async {
-    var picked = await Utils().selectDate(context, DateTime.parse(dateFromVal));
+    var picked =
+        await Utils().selectDate(context, DateTime.parse(dateFromVal!));
     if (picked != null && picked != selectedDateTo) {
       setState(() {
         dateTo.text = DateFormat('yyyy-MM-dd').format(picked);
@@ -64,17 +65,16 @@ class _ReportPageState extends State<ReportPage> {
       if (dateFromVal != null && dateToVal != null) {
         attendances = dbHelper.filterByDateAttendances(dateFromVal, dateToVal);
         _getTotalDataLength().then((value) {
-          if (value != null)
-            setState(() {
-              totalData = value;
-            });
+          setState(() {
+            totalData = value;
+          });
         });
       }
     });
   }
 
   Future<int> _getTotalDataLength() async {
-    return await attendances.then((value) {
+    return await attendances!.then((value) {
       return value.length;
     });
   }
@@ -118,7 +118,7 @@ class _ReportPageState extends State<ReportPage> {
           // ignore: missing_return
           validator: (e) {
             var message;
-            if (e.isEmpty) {
+            if (e!.isEmpty) {
               message = "Date is required";
             }
             return message;
@@ -133,6 +133,8 @@ class _ReportPageState extends State<ReportPage> {
   }
 
   SingleChildScrollView dataTable(List<Attendance> attendances) {
+    totalData = attendances.length;
+
     return SingleChildScrollView(
       scrollDirection: Axis.vertical,
       child: SingleChildScrollView(
@@ -168,16 +170,16 @@ class _ReportPageState extends State<ReportPage> {
               .map(
                 (attendance) => DataRow(cells: [
                   DataCell(
-                    Text(attendance.date),
+                    Text(attendance.date!),
                   ),
                   DataCell(
-                    Text(attendance.time),
+                    Text(attendance.time!),
                   ),
                   DataCell(
-                    Text(attendance.type),
+                    Text(attendance.type!),
                   ),
                   DataCell(
-                    Text(attendance.location),
+                    Text(attendance.location!),
                   ),
                 ]),
               )
@@ -192,15 +194,14 @@ class _ReportPageState extends State<ReportPage> {
       child: FutureBuilder(
         future: attendances,
         builder: (context, snapshot) {
-          if (null == snapshot.data || snapshot.data.length == 0) {
+          if (!snapshot.hasData && null == snapshot.data) {
             return Center(child: Text(report_no_data));
           }
 
           if (snapshot.hasData) {
             totalData = 0;
-            totalData = snapshot.data.length;
             _getTotalDataLength();
-            return dataTable(snapshot.data);
+            return dataTable(snapshot.data as List<Attendance>);
           }
 
           return CircularProgressIndicator();
@@ -267,12 +268,12 @@ class _ReportPageState extends State<ReportPage> {
                             style: GoogleFonts.quicksand(
                                 color: Colors.white, fontSize: 16.0),
                           ),
-                          FutureBuilder(
+                          FutureBuilder<dynamic>(
                             future: attendances,
                             builder: (context, snapshot) {
                               if (snapshot.hasData) {
                                 return Text(
-                                  totalData.toString(),
+                                  snapshot.data.length.toString(),
                                   style: GoogleFonts.quicksand(
                                       color: Colors.white, fontSize: 16.0),
                                 );
