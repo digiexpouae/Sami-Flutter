@@ -82,7 +82,9 @@ class _LoginPageState extends State<LoginPage> {
 
     // Check if success
     if (message == "success") {
+      String? token = data['token'];
       int? role = data['user']['role'];
+
       if (role == 1 || role == 4) {
         setState(() {
           getSnackBar(login_wrong_role);
@@ -94,7 +96,7 @@ class _LoginPageState extends State<LoginPage> {
 
         setState(() {
           _loginStatus = LoginStatus.signIn;
-          savePref(isLogged, email, pass, userId);
+          savePref(isLogged, email, pass, userId, token);
         });
       }
     } else {
@@ -129,6 +131,7 @@ class _LoginPageState extends State<LoginPage> {
     preferences.remove("email");
     preferences.remove("password");
     preferences.remove("id");
+    preferences.remove("token");
   }
 
   // Show snackBar
@@ -139,13 +142,14 @@ class _LoginPageState extends State<LoginPage> {
 
   // Save the data from json data
   savePref(String? getStatus, String? getEmployeeId, String? getPassword,
-      int? getUserId) async {
+      int? getUserId, String? token) async {
     SharedPreferences preferences = await SharedPreferences.getInstance();
     setState(() {
       preferences.setString("status", getStatus!);
       preferences.setString("email", getEmployeeId!);
       preferences.setString("password", getPassword!);
       preferences.setInt("id", getUserId!);
+      preferences.setString("token", token!);
     });
   }
 

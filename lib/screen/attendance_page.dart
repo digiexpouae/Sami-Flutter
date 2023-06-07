@@ -53,7 +53,8 @@ class _AttendancePageState extends State<AttendancePage> {
       getQuery,
       getPath = 'api/attendance/apiSaveAttendance',
       mAccuracy,
-      getPathArea = 'api/area/index';
+      getPathArea = 'api/area/index',
+      token;
 
   var getId, _value;
   bool? _isMockLocation, clickButton = false;
@@ -83,14 +84,22 @@ class _AttendancePageState extends State<AttendancePage> {
     super.dispose();
   }
 
+  contactServerViaDio() {
+    Dio dio = Dio();
+    dio.options.headers['content-Type'] = 'application/json';
+    dio.options.headers["authorization"] = "Bearer " + token!;
+    return dio;
+  }
+
   // Getting area via API
   getAreaApi() async {
     pr.show();
     final uri = utils.getRealUrl(getUrl!, getPathArea);
-    Dio dio = Dio();
+    Dio dio = contactServerViaDio();
     final response = await dio.get(uri);
 
     var data = response.data;
+    print(data);
 
     if (data['message'] == 'success') {
       dataArea = data['area'];
@@ -153,6 +162,7 @@ class _AttendancePageState extends State<AttendancePage> {
     SharedPreferences preferences = await SharedPreferences.getInstance();
     setState(() {
       getId = preferences.getInt("id");
+      token = preferences.getString("token");
     });
   }
 
@@ -176,7 +186,8 @@ class _AttendancePageState extends State<AttendancePage> {
 
     // Sending the data to server
     final uri = utils.getRealUrl(getUrl!, getPath);
-    Dio dio = Dio();
+    Dio dio = contactServerViaDio();
+
     FormData formData = FormData.fromMap(body);
     final response = await dio.post(uri, data: formData);
 
