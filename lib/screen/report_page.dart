@@ -7,11 +7,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 class ReportPage extends StatefulWidget {
+  const ReportPage({super.key});
+
   @override
-  _ReportPageState createState() => _ReportPageState();
+  ReportPageState createState() => ReportPageState();
 }
 
-class _ReportPageState extends State<ReportPage> {
+class ReportPageState extends State<ReportPage> {
   DbHelper dbHelper = DbHelper();
   Future<List<Attendance>>? attendances;
   String? dateFromVal, dateToVal;
@@ -31,18 +33,20 @@ class _ReportPageState extends State<ReportPage> {
   DateTime selectedDateTo = DateTime.now();
 
   _selectTheFrom(BuildContext context) async {
-    var picked = await Utils().selectDate(context, DateTime(1980));
+    var picked = await Utils().selectDate(
+        context, selectedDateFrom, DateTime(1980), selectedDateFrom);
     if (picked != null && picked != selectedDateFrom) {
       setState(() {
         dateFrom.text = DateFormat('yyyy-MM-dd').format(picked);
         dateFromVal = DateFormat('yyyy-MM-dd').format(picked);
+        dateToVal = null;
       });
     }
   }
 
   _selectTheTo(BuildContext context) async {
-    var picked =
-        await Utils().selectDate(context, DateTime.parse(dateFromVal!));
+    var picked = await Utils().selectDate(
+        context, DateTime.parse(dateFromVal!), DateTime.parse(dateFromVal!), selectedDateTo);
     if (picked != null && picked != selectedDateTo) {
       setState(() {
         dateTo.text = DateFormat('yyyy-MM-dd').format(picked);
@@ -85,7 +89,7 @@ class _ReportPageState extends State<ReportPage> {
     return InkWell(
       onTap: () {
         // Below line stops keyboard from appearing
-        FocusScope.of(context).requestFocus(new FocusNode());
+        FocusScope.of(context).requestFocus(FocusNode());
         // Show Date Picker Here
         isDateFrom ? _selectTheFrom(context) : _selectTheTo(context);
       },
@@ -95,21 +99,21 @@ class _ReportPageState extends State<ReportPage> {
           controller: dateCtl,
           decoration: InputDecoration(
             labelText: isDateFrom ? 'Date From' : 'Date To',
-            labelStyle: TextStyle(color: Colors.white),
-            prefixIcon: Icon(
+            labelStyle: const TextStyle(color: Colors.white),
+            prefixIcon: const Icon(
               Icons.calendar_today,
               color: Colors.white,
             ),
             fillColor: Colors.white,
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(25.0),
-              borderSide: BorderSide(
+              borderSide: const BorderSide(
                 color: Colors.blue,
               ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(25.0),
-              borderSide: BorderSide(
+              borderSide: const BorderSide(
                 color: Colors.white,
                 width: 2.0,
               ),
@@ -117,11 +121,12 @@ class _ReportPageState extends State<ReportPage> {
           ),
           // ignore: missing_return
           validator: (e) {
-            var message;
+            var message = '';
             if (e!.isEmpty) {
               message = "Date is required";
+              return message;
             }
-            return message;
+            return null;
           },
           onSaved: (e) {
             if (isDateFrom) dateFromVal = e;
@@ -140,7 +145,7 @@ class _ReportPageState extends State<ReportPage> {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
-          columns: [
+          columns: const [
             DataColumn(
               label: Text(
                 report_date,
@@ -195,7 +200,7 @@ class _ReportPageState extends State<ReportPage> {
         future: attendances,
         builder: (context, snapshot) {
           if (!snapshot.hasData && null == snapshot.data) {
-            return Center(child: Text(report_no_data));
+            return const Center(child: Text(report_no_data));
           }
 
           if (snapshot.hasData) {
@@ -204,7 +209,7 @@ class _ReportPageState extends State<ReportPage> {
             return dataTable(snapshot.data as List<Attendance>);
           }
 
-          return CircularProgressIndicator();
+          return const CircularProgressIndicator();
         },
       ),
     );
@@ -214,86 +219,84 @@ class _ReportPageState extends State<ReportPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(report_title),
+        title: const Text(report_title),
       ),
-      body: Container(
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            verticalDirection: VerticalDirection.down,
-            children: <Widget>[
-              Container(
-                decoration: BoxDecoration(
-                  color: Color(0xFF0E67B4),
-                  borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(12),
-                      topRight: Radius.circular(12),
-                      bottomLeft: Radius.circular(12),
-                      bottomRight: Radius.circular(12)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.6),
-                      spreadRadius: 5,
-                      blurRadius: 10,
-                      offset: Offset(0, 4),
+      body: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          verticalDirection: VerticalDirection.down,
+          children: <Widget>[
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF0E67B4),
+                borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12),
+                    bottomLeft: Radius.circular(12),
+                    bottomRight: Radius.circular(12)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.6),
+                    spreadRadius: 5,
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(15.0),
+                child: Column(
+                  children: [
+                    Text(
+                      "Filter By Date",
+                      style: GoogleFonts.quicksand(
+                          color: Colors.white, fontSize: 16.0),
+                    ),
+                    const SizedBox(
+                      height: 20,
+                    ),
+                    buildInkWellDate(context, dateFrom, true),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    buildInkWellDate(context, dateTo, false),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    Row(
+                      children: [
+                        Text(
+                          "Total Data: ",
+                          style: GoogleFonts.quicksand(
+                              color: Colors.white, fontSize: 16.0),
+                        ),
+                        FutureBuilder<dynamic>(
+                          future: attendances,
+                          builder: (context, snapshot) {
+                            if (snapshot.hasData) {
+                              return Text(
+                                snapshot.data.length.toString(),
+                                style: GoogleFonts.quicksand(
+                                    color: Colors.white, fontSize: 16.0),
+                              );
+                            }
+
+                            return const CircularProgressIndicator();
+                          },
+                        ),
+                      ],
                     ),
                   ],
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(15.0),
-                  child: Column(
-                    children: [
-                      Text(
-                        "Filter By Date",
-                        style: GoogleFonts.quicksand(
-                            color: Colors.white, fontSize: 16.0),
-                      ),
-                      SizedBox(
-                        height: 20,
-                      ),
-                      buildInkWellDate(context, dateFrom, true),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      buildInkWellDate(context, dateTo, false),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      Row(
-                        children: [
-                          Text(
-                            "Total Data: ",
-                            style: GoogleFonts.quicksand(
-                                color: Colors.white, fontSize: 16.0),
-                          ),
-                          FutureBuilder<dynamic>(
-                            future: attendances,
-                            builder: (context, snapshot) {
-                              if (snapshot.hasData) {
-                                return Text(
-                                  snapshot.data.length.toString(),
-                                  style: GoogleFonts.quicksand(
-                                      color: Colors.white, fontSize: 16.0),
-                                );
-                              }
-
-                              return CircularProgressIndicator();
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
               ),
-              SizedBox(
-                height: 20,
-              ),
-              list(),
-            ],
-          ),
+            ),
+            const SizedBox(
+              height: 20,
+            ),
+            list(),
+          ],
         ),
       ),
     );

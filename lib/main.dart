@@ -3,10 +3,12 @@ import 'package:attendancewithfingerprint/utils/strings.dart';
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
@@ -16,10 +18,10 @@ class MyApp extends StatelessWidget {
       theme: ThemeData.light().copyWith(
         colorScheme: ColorScheme.fromSwatch().copyWith(
           // change the appbar color
-          primary: Color(0xFF0E67B4),
+          primary: const Color(0xFF0E67B4),
         ),
       ),
-      home: ScanQrPage(),
+      home: const ScanQrPage(),
     );
   }
 }

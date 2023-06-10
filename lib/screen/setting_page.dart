@@ -5,6 +5,7 @@ import 'package:attendancewithfingerprint/database/db_helper.dart';
 import 'package:attendancewithfingerprint/model/settings.dart';
 import 'package:attendancewithfingerprint/utils/strings.dart';
 import 'package:barcode_scan2/barcode_scan2.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -13,14 +14,16 @@ import 'package:rflutter_alert/rflutter_alert.dart';
 import '../utils/utils.dart';
 
 class SettingPage extends StatefulWidget {
+  const SettingPage({super.key});
+
   @override
-  _SettingPageState createState() => new _SettingPageState();
+  SettingPageState createState() => SettingPageState();
 }
 
-class _SettingPageState extends State<SettingPage> {
+class SettingPageState extends State<SettingPage> {
   DbHelper dbHelper = DbHelper();
   Utils utils = Utils();
-  final GlobalKey<ScaffoldState> _scaffoldKey = new GlobalKey<ScaffoldState>();
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   String _barcode = "";
   late Settings settings;
 
@@ -58,7 +61,9 @@ class _SettingPageState extends State<SettingPage> {
       }
     } catch (e) {
       _barcode = '$barcode_unknown_error : $e';
-      print(_barcode);
+      if (kDebugMode) {
+        print(_barcode);
+      }
     }
   }
 
@@ -75,13 +80,13 @@ class _SettingPageState extends State<SettingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFF1F4F8),
+      backgroundColor: const Color(0xFFF1F4F8),
       key: _scaffoldKey,
       appBar: AppBar(
-        title: Text(setting_title),
+        title: const Text(setting_title),
       ),
       body: Container(
-        margin: EdgeInsets.all(20.0),
+        margin: const EdgeInsets.all(20.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -89,14 +94,14 @@ class _SettingPageState extends State<SettingPage> {
             ElevatedButton(
               onPressed: () => scan(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF003D84),
+                backgroundColor: const Color(0xFF003D84),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18.0),
                 ),
               ),
-              child: Text(button_scan),
+              child: const Text(button_scan),
             ),
-            SizedBox(
+            const SizedBox(
               height: 10.0,
             ),
             Text(

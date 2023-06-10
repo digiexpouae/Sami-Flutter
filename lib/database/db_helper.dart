@@ -20,9 +20,7 @@ class DbHelper {
   DbHelper._createObject();
 
   factory DbHelper() {
-    if (_dbHelper == null) {
-      _dbHelper = DbHelper._createObject();
-    }
+    _dbHelper ??= DbHelper._createObject();
     return _dbHelper!;
   }
 
@@ -60,9 +58,7 @@ class DbHelper {
   }
 
   Future<Database?> get database async {
-    if (_database == null) {
-      _database = await initDb();
-    }
+    _database ??= await initDb();
     return _database;
   }
 
@@ -112,7 +108,7 @@ class DbHelper {
     List<Map> maps = await db.rawQuery(
         "SELECT * FROM $tableAttendance ORDER BY date(date) DESC, time(time) DESC");
     List<Attendance> employees = [];
-    if (maps.length > 0) {
+    if (maps.isNotEmpty) {
       for (int i = 0; i < maps.length; i++) {
         employees.add(Attendance.fromMap(maps[i] as Map<String, dynamic>));
       }
@@ -127,7 +123,7 @@ class DbHelper {
     List<Map> maps = await db.rawQuery(
         "SELECT * FROM $tableAttendance WHERE date BETWEEN '$dateFrom' AND '$dateTo'  ORDER BY date(date) DESC, time(time) DESC");
     List<Attendance> employees = [];
-    if (maps.length > 0) {
+    if (maps.isNotEmpty) {
       for (int i = 0; i < maps.length; i++) {
         employees.add(Attendance.fromMap(maps[i] as Map<String, dynamic>));
       }

@@ -6,6 +6,7 @@ import 'package:attendancewithfingerprint/model/settings.dart';
 import 'package:attendancewithfingerprint/screen/login_page.dart';
 import 'package:attendancewithfingerprint/utils/strings.dart';
 import 'package:barcode_scan2/barcode_scan2.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,14 +15,16 @@ import 'package:rflutter_alert/rflutter_alert.dart';
 import '../utils/utils.dart';
 
 class ScanQrPage extends StatefulWidget {
+  const ScanQrPage({super.key});
+
   @override
-  _ScanQrPageState createState() => new _ScanQrPageState();
+  ScanQrPageState createState() => ScanQrPageState();
 }
 
-class _ScanQrPageState extends State<ScanQrPage> {
+class ScanQrPageState extends State<ScanQrPage> {
   DbHelper dbHelper = DbHelper();
   Utils utils = Utils();
-  final GlobalKey<ScaffoldState> _scaffoldKey = new GlobalKey<ScaffoldState>();
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   String _barcode = "";
   late Settings settings;
   String _isAlreadyDoSettings = 'loading';
@@ -63,7 +66,9 @@ class _ScanQrPageState extends State<ScanQrPage> {
       }
     } catch (e) {
       _barcode = '$barcode_unknown_error : $e';
-      print(_barcode);
+      if (kDebugMode) {
+        print(_barcode);
+      }
     }
   }
 
@@ -103,7 +108,7 @@ class _ScanQrPageState extends State<ScanQrPage> {
   goToLoginPage() {
     if (_isAlreadyDoSettings == 'yes') {
       Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => LoginPage()));
+          MaterialPageRoute(builder: (context) => const LoginPage()));
     }
   }
 
@@ -113,17 +118,17 @@ class _ScanQrPageState extends State<ScanQrPage> {
     if (_isAlreadyDoSettings == 'no') {
       return MaterialApp(
         home: Scaffold(
-          backgroundColor: Color(0xFF0E67B4),
+          backgroundColor: const Color(0xFF0E67B4),
           key: _scaffoldKey,
           body: Container(
-            margin: EdgeInsets.all(40.0),
+            margin: const EdgeInsets.all(40.0),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Image(
+                const Image(
                   image: AssetImage('images/logo_color.png'),
                 ),
-                SizedBox(
+                const SizedBox(
                   height: 10.0,
                 ),
                 Text(
@@ -134,7 +139,7 @@ class _ScanQrPageState extends State<ScanQrPage> {
                       color: Colors.white),
                   textAlign: TextAlign.center,
                 ),
-                SizedBox(
+                const SizedBox(
                   height: 20.0,
                 ),
                 Text(
@@ -143,18 +148,18 @@ class _ScanQrPageState extends State<ScanQrPage> {
                       fontSize: 12.0, color: Colors.grey[300]),
                   textAlign: TextAlign.center,
                 ),
-                SizedBox(
+                const SizedBox(
                   height: 40.0,
                 ),
                 ElevatedButton(
                   onPressed: () => scan(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF003D84),
+                    backgroundColor: const Color(0xFF003D84),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18.0),
                     ),
                   ),
-                  child: Text(button_scan),
+                  child: const Text(button_scan),
                 ),
               ],
             ),
@@ -164,8 +169,8 @@ class _ScanQrPageState extends State<ScanQrPage> {
     }
 
     return Container(
-      color: Color(0xFF0E67B4),
-      child: Center(
+      color: const Color(0xFF0E67B4),
+      child: const Center(
         child: Image(
           image: AssetImage('images/logo_color.png'),
         ),

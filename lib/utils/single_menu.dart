@@ -5,11 +5,11 @@ class SingleMenu extends StatelessWidget {
   final IconData icon;
   final String menuName;
   final Color? color;
-  final action;
+  final dynamic action;
   final String? decName;
 
-  SingleMenu(
-      {required this.icon,
+  const SingleMenu(
+      {super.key, required this.icon,
       required this.menuName,
       this.color,
       this.action,
@@ -20,13 +20,13 @@ class SingleMenu extends StatelessWidget {
     return GestureDetector(
       onTap: action,
       child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(0, 10, 0, 10),
+        padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 0, 10),
         child: Container(
           width: MediaQuery.of(context).size.width * 0.44,
           height: 244,
           decoration: BoxDecoration(
             color: Colors.white,
-            boxShadow: [
+            boxShadow: const [
               BoxShadow(
                 blurRadius: 4,
                 color: Color(0x34090F13),
@@ -36,7 +36,7 @@ class SingleMenu extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
           child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
             child: Column(
               mainAxisSize: MainAxisSize.max,
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -45,7 +45,7 @@ class SingleMenu extends StatelessWidget {
                 Container(
                   width: 100.0,
                   height: 100.0,
-                  decoration: new BoxDecoration(
+                  decoration: BoxDecoration(
                     color: color,
                     shape: BoxShape.circle,
                   ),

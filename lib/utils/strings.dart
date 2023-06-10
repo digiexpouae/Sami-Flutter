@@ -1,9 +1,11 @@
 // App name
+// ignore_for_file: constant_identifier_names
+
 const String app_name = 'Attendance Fingerprint';
 
 // About page
 const String about_title = 'About';
-const String about_app_name = '$app_name';
+const String about_app_name = app_name;
 const String about_developer = 'Developer: MuliaTech';
 const String about_url = 'https://muliatech.web.id/';
 const String about_desc =
@@ -50,7 +52,7 @@ const String barcode_permission_cam_close =
 
 // Main Menu
 const String main_menu_title_a = 'Hi';
-const String main_menu_title_b = '$app_name';
+const String main_menu_title_b = app_name;
 const String main_menu_check_in = 'Check-In';
 const String main_menu_check_in_title = 'Attendance Check-In';
 const String main_menu_check_in_dec = 'Check-in for your attendance.';
@@ -85,7 +87,7 @@ const String setting_info =
     'Please scan the QR code from the management system to get the URL and KEY by clicking "Scan QR".';
 
 const String ok_text = 'OK';
-const String main_title = '$app_name';
+const String main_title = app_name;
 
 // Login
 const String login_checking_progress = 'Checking...';

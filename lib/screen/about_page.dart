@@ -3,21 +3,23 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AboutPage extends StatelessWidget {
+  const AboutPage({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(about_title),
+        title: const Text(about_title),
       ),
       body: Container(
-        margin: EdgeInsets.all(10.0),
+        margin: const EdgeInsets.all(10.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Image(
+            const Image(
               image: AssetImage('images/logo.png'),
             ),
-            SizedBox(
+            const SizedBox(
               height: 20.0,
             ),
             Center(
@@ -28,7 +30,7 @@ class AboutPage extends StatelessWidget {
                     fontSize: 20.0, fontWeight: FontWeight.bold),
               ),
             ),
-            SizedBox(
+            const SizedBox(
               height: 20.0,
             ),
             Text(
@@ -39,7 +41,7 @@ class AboutPage extends StatelessWidget {
               about_url,
               style: GoogleFonts.quicksand(fontSize: 13.0, color: Colors.grey),
             ),
-            SizedBox(
+            const SizedBox(
               height: 20.0,
             ),
             Text(
