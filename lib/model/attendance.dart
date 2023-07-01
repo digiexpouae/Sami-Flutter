@@ -1,14 +1,7 @@
 import 'dart:convert';
 
-Attendance attendanceFromJson(String str) {
-  final jsonData = json.decode(str);
-  return Attendance.fromMap(jsonData);
-}
-
-String attendanceToJson(Attendance data) {
-  final dyn = data.toMap();
-  return json.encode(dyn);
-}
+String attendanceToJson(List<Attendance> data) =>
+    json.encode(List<dynamic>.from(data.map((x) => x.toJson())));
 
 class Attendance {
   int? id;
@@ -19,15 +12,15 @@ class Attendance {
 
   Attendance({this.id, this.date, this.time, this.location, this.type});
 
-  factory Attendance.fromMap(Map<String, dynamic> json) => Attendance(
-        id: json["id"],
-        date: json["date"],
-        time: json["time"],
-        location: json["location"],
-        type: json["type"],
+  factory Attendance.fromJson(Map<String, dynamic> json) => Attendance(
+        id: int.parse(json["id"].toString()),
+        date: json["date"].toString(),
+        time: json["time"].toString(),
+        location: json["location"].toString(),
+        type: json["type"].toString(),
       );
 
-  Map<String, dynamic> toMap() => {
+  Map<String, dynamic> toJson() => {
         "id": id,
         "date": date,
         "time": time,

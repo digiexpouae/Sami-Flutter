@@ -5,15 +5,17 @@ class SingleMenu extends StatelessWidget {
   final IconData icon;
   final String menuName;
   final Color? color;
-  final dynamic action;
+  final Function()? action;
   final String? decName;
 
-  const SingleMenu(
-      {super.key, required this.icon,
-      required this.menuName,
-      this.color,
-      this.action,
-      this.decName});
+  const SingleMenu({
+    super.key,
+    required this.icon,
+    required this.menuName,
+    this.color,
+    this.action,
+    this.decName,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +40,6 @@ class SingleMenu extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
             child: Column(
-              mainAxisSize: MainAxisSize.max,
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -66,9 +67,10 @@ class SingleMenu extends StatelessWidget {
                   decName!,
                   textAlign: TextAlign.left,
                   style: GoogleFonts.quicksand(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w200,
-                      color: Colors.grey[700]),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w200,
+                    color: Colors.grey[700],
+                  ),
                 ),
               ],
             ),

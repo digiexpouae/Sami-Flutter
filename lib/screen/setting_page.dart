@@ -27,19 +27,19 @@ class SettingPageState extends State<SettingPage> {
   String _barcode = "";
   late Settings settings;
 
-  Future scan() async {
+  Future<void> scan() async {
     try {
-      var barcode = await BarcodeScanner.scan();
+      final barcode = await BarcodeScanner.scan();
       // The value of Qr Code
       // Return the json data
       // We need replaceAll because Json from web use single-quote ({' '}) not double-quote ({" "})
       final newJsonData = barcode.rawContent.replaceAll("'", '"');
-      var data = jsonDecode(newJsonData);
+      final data = jsonDecode(newJsonData);
 
       if (data['url'] != null && data['key'] != null) {
         // Decode the json data form QR
-        String? getUrl = data['url'];
-        String? getKey = data['key'];
+        final getUrl = data['url'].toString();
+        final getKey = data['key'].toString();
 
         // Set the url and key
         settings = Settings(id: 1, url: getUrl, key: getKey);
@@ -47,20 +47,35 @@ class SettingPageState extends State<SettingPage> {
         updateSettings(settings);
       } else {
         utils.showAlertDialog(
-            format_barcode_wrong, "Error", AlertType.error, _scaffoldKey, true);
+          formatBarcodeWrong,
+          "Error",
+          AlertType.error,
+          _scaffoldKey,
+          isAnyButton: true,
+        );
       }
     } on PlatformException catch (e) {
       if (e.code == BarcodeScanner.cameraAccessDenied) {
-        _barcode = camera_permission;
+        _barcode = cameraPermission;
         utils.showAlertDialog(
-            _barcode, "Warning", AlertType.warning, _scaffoldKey, true);
+          _barcode,
+          "Warning",
+          AlertType.warning,
+          _scaffoldKey,
+          isAnyButton: true,
+        );
       } else {
-        _barcode = '$barcode_unknown_error $e';
+        _barcode = '$barcodeUnknownError $e';
         utils.showAlertDialog(
-            _barcode, "Error", AlertType.error, _scaffoldKey, true);
+          _barcode,
+          "Error",
+          AlertType.error,
+          _scaffoldKey,
+          isAnyButton: true,
+        );
       }
     } catch (e) {
-      _barcode = '$barcode_unknown_error : $e';
+      _barcode = '$barcodeUnknownError : $e';
       if (kDebugMode) {
         print(_barcode);
       }
@@ -68,12 +83,12 @@ class SettingPageState extends State<SettingPage> {
   }
 
   // Insert the URL and KEY
-  updateSettings(Settings object) async {
+  Future<void> updateSettings(Settings object) async {
     await dbHelper.updateSettings(object);
     goToMainMenu();
   }
 
-  goToMainMenu() {
+  void goToMainMenu() {
     Navigator.of(context).pop();
   }
 
@@ -83,13 +98,12 @@ class SettingPageState extends State<SettingPage> {
       backgroundColor: const Color(0xFFF1F4F8),
       key: _scaffoldKey,
       appBar: AppBar(
-        title: const Text(setting_title),
+        title: const Text(settingTitle),
       ),
       body: Container(
         margin: const EdgeInsets.all(20.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             ElevatedButton(
               onPressed: () => scan(),
@@ -99,13 +113,13 @@ class SettingPageState extends State<SettingPage> {
                   borderRadius: BorderRadius.circular(18.0),
                 ),
               ),
-              child: const Text(button_scan),
+              child: const Text(buttonScan),
             ),
             const SizedBox(
               height: 10.0,
             ),
             Text(
-              setting_info,
+              settingInfo,
               style: GoogleFonts.quicksand(color: Colors.grey, fontSize: 12.0),
               textAlign: TextAlign.center,
             ),

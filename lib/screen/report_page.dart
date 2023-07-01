@@ -5,6 +5,7 @@ import 'package:attendancewithfingerprint/utils/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:rflutter_alert/rflutter_alert.dart';
 
 class ReportPage extends StatefulWidget {
   const ReportPage({super.key});
@@ -19,6 +20,9 @@ class ReportPageState extends State<ReportPage> {
   String? dateFromVal, dateToVal;
   int? totalData = 0;
 
+  /// Global key scaffold
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
   TextEditingController dateFrom = TextEditingController();
   TextEditingController dateTo = TextEditingController();
 
@@ -32,9 +36,13 @@ class ReportPageState extends State<ReportPage> {
   DateTime selectedDateFrom = DateTime.now();
   DateTime selectedDateTo = DateTime.now();
 
-  _selectTheFrom(BuildContext context) async {
-    var picked = await Utils().selectDate(
-        context, selectedDateFrom, DateTime(1980), selectedDateFrom);
+  Future<void> _selectTheFrom(BuildContext context) async {
+    final picked = await Utils().selectDate(
+      context,
+      selectedDateFrom,
+      DateTime(1980),
+      selectedDateFrom,
+    );
     if (picked != null && picked != selectedDateFrom) {
       setState(() {
         dateFrom.text = DateFormat('yyyy-MM-dd').format(picked);
@@ -42,11 +50,29 @@ class ReportPageState extends State<ReportPage> {
         dateToVal = null;
       });
     }
+    return;
   }
 
-  _selectTheTo(BuildContext context) async {
-    var picked = await Utils().selectDate(
-        context, DateTime.parse(dateFromVal!), DateTime.parse(dateFromVal!), selectedDateTo);
+  Future<void> _selectTheTo(BuildContext context) async {
+    if (dateFromVal == null) {
+      setState(() {
+        Utils().showAlertDialog(
+          reportFilterDateFromInputEmpty,
+          "info",
+          AlertType.info,
+          _scaffoldKey,
+          isAnyButton: true,
+        );
+      });
+      return;
+    }
+
+    final picked = await Utils().selectDate(
+      context,
+      DateTime.parse(dateFromVal!),
+      DateTime.parse(dateFromVal!),
+      selectedDateTo,
+    );
     if (picked != null && picked != selectedDateTo) {
       setState(() {
         dateTo.text = DateFormat('yyyy-MM-dd').format(picked);
@@ -54,17 +80,19 @@ class ReportPageState extends State<ReportPage> {
         _getDataFilterByDate();
       });
     }
+    return;
   }
 
-  getData() async {
+  Future<void> getData() async {
     if (mounted) {
       setState(() {
         attendances = dbHelper.getAttendances();
       });
     }
+    return;
   }
 
-  _getDataFilterByDate() async {
+  Future<void> _getDataFilterByDate() async {
     setState(() {
       if (dateFromVal != null && dateToVal != null) {
         attendances = dbHelper.filterByDateAttendances(dateFromVal, dateToVal);
@@ -75,17 +103,21 @@ class ReportPageState extends State<ReportPage> {
         });
       }
     });
+    return;
   }
 
-  Future<int> _getTotalDataLength() async {
-    return await attendances!.then((value) {
+  Future<int> _getTotalDataLength() {
+    return attendances!.then((value) {
       return value.length;
     });
   }
 
   // Text form for filter by date
   InkWell buildInkWellDate(
-      BuildContext context, dynamic dateCtl, bool isDateFrom) {
+    BuildContext context,
+    TextEditingController dateCtl, {
+    required bool isDateFrom,
+  }) {
     return InkWell(
       onTap: () {
         // Below line stops keyboard from appearing
@@ -121,10 +153,8 @@ class ReportPageState extends State<ReportPage> {
           ),
           // ignore: missing_return
           validator: (e) {
-            var message = '';
             if (e!.isEmpty) {
-              message = "Date is required";
-              return message;
+              return "Date is required";
             }
             return null;
           },
@@ -141,52 +171,53 @@ class ReportPageState extends State<ReportPage> {
     totalData = attendances.length;
 
     return SingleChildScrollView(
-      scrollDirection: Axis.vertical,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
           columns: const [
             DataColumn(
               label: Text(
-                report_date,
+                reportDate,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                report_time,
+                reportTime,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                report_type,
+                reportType,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                report_location,
+                reportLocation,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
           ],
           rows: attendances
               .map(
-                (attendance) => DataRow(cells: [
-                  DataCell(
-                    Text(attendance.date!),
-                  ),
-                  DataCell(
-                    Text(attendance.time!),
-                  ),
-                  DataCell(
-                    Text(attendance.type!),
-                  ),
-                  DataCell(
-                    Text(attendance.location!),
-                  ),
-                ]),
+                (attendance) => DataRow(
+                  cells: [
+                    DataCell(
+                      Text(attendance.date!),
+                    ),
+                    DataCell(
+                      Text(attendance.time!),
+                    ),
+                    DataCell(
+                      Text(attendance.type!),
+                    ),
+                    DataCell(
+                      Text(attendance.location!),
+                    ),
+                  ],
+                ),
               )
               .toList(),
         ),
@@ -194,19 +225,19 @@ class ReportPageState extends State<ReportPage> {
     );
   }
 
-  list() {
+  Expanded list() {
     return Expanded(
       child: FutureBuilder(
         future: attendances,
         builder: (context, snapshot) {
           if (!snapshot.hasData && null == snapshot.data) {
-            return const Center(child: Text(report_no_data));
+            return const Center(child: Text(reportNoData));
           }
 
           if (snapshot.hasData) {
             totalData = 0;
             _getTotalDataLength();
-            return dataTable(snapshot.data as List<Attendance>);
+            return dataTable(snapshot.data!);
           }
 
           return const CircularProgressIndicator();
@@ -218,24 +249,24 @@ class ReportPageState extends State<ReportPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
       appBar: AppBar(
-        title: const Text(report_title),
+        title: const Text(reportTitle),
       ),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
-          verticalDirection: VerticalDirection.down,
           children: <Widget>[
             Container(
               decoration: BoxDecoration(
                 color: const Color(0xFF0E67B4),
                 borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(12),
-                    topRight: Radius.circular(12),
-                    bottomLeft: Radius.circular(12),
-                    bottomRight: Radius.circular(12)),
+                  topLeft: Radius.circular(12),
+                  topRight: Radius.circular(12),
+                  bottomLeft: Radius.circular(12),
+                  bottomRight: Radius.circular(12),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.grey.withOpacity(0.6),
@@ -252,16 +283,18 @@ class ReportPageState extends State<ReportPage> {
                     Text(
                       "Filter By Date",
                       style: GoogleFonts.quicksand(
-                          color: Colors.white, fontSize: 16.0),
+                        color: Colors.white,
+                        fontSize: 16.0,
+                      ),
                     ),
                     const SizedBox(
                       height: 20,
                     ),
-                    buildInkWellDate(context, dateFrom, true),
+                    buildInkWellDate(context, dateFrom, isDateFrom: true),
                     const SizedBox(
                       height: 10,
                     ),
-                    buildInkWellDate(context, dateTo, false),
+                    buildInkWellDate(context, dateTo, isDateFrom: false),
                     const SizedBox(
                       height: 10,
                     ),
@@ -270,7 +303,9 @@ class ReportPageState extends State<ReportPage> {
                         Text(
                           "Total Data: ",
                           style: GoogleFonts.quicksand(
-                              color: Colors.white, fontSize: 16.0),
+                            color: Colors.white,
+                            fontSize: 16.0,
+                          ),
                         ),
                         FutureBuilder<dynamic>(
                           future: attendances,
@@ -279,7 +314,9 @@ class ReportPageState extends State<ReportPage> {
                               return Text(
                                 snapshot.data.length.toString(),
                                 style: GoogleFonts.quicksand(
-                                    color: Colors.white, fontSize: 16.0),
+                                  color: Colors.white,
+                                  fontSize: 16.0,
+                                ),
                               );
                             }
 

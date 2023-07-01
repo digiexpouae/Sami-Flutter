@@ -41,14 +41,15 @@ class LoginPageState extends State<LoginPage> {
   }
 
   // Function show or not the password
-  showHide() {
+  void showHide() {
     setState(() {
       _secureText = !_secureText;
     });
+    return;
   }
 
   // Check if all data is ok, will submit the form via API
-  check() {
+  void check() {
     final form = _key.currentState!;
     if (kDebugMode) {
       print(form.validate());
@@ -57,47 +58,49 @@ class LoginPageState extends State<LoginPage> {
       form.save();
       login('clickButton');
     }
+    return;
   }
 
   // Get settings data
-  void getSettings() async {
-    var getSettings = await dbHelper.getSettings(1);
+  Future<void> getSettings() async {
+    final getSettings = await dbHelper.getSettings(1);
     setState(() {
-      getUrl = getSettings.url;
-      getKey = getSettings.key;
+      getUrl = getSettings?.url;
+      getKey = getSettings?.key;
 
       getPref();
     });
   }
 
   // Function communicate with the server via API
-  login(String fromWhere) async {
-    var urlLogin = getUrl! + getPath;
+  Future<void> login(String fromWhere) async {
+    final urlLogin = getUrl! + getPath;
     if (fromWhere == 'clickButton') pr.show();
 
-    Dio dio = Dio();
-    FormData formData = FormData.fromMap({"email": email, "password": pass});
+    final Dio dio = Dio();
+    final FormData formData =
+        FormData.fromMap({"email": email, "password": pass});
     final response = await dio.post(urlLogin, data: formData);
 
     // Return the json data
-    var data = response.data;
+    final dynamic data = response.data;
 
     // Get the message data from json
-    String? message = data['message'];
+    final message = data['message'].toString();
 
     // Check if success
     if (message == "success") {
-      String? token = data['token'];
-      int? role = data['user']['role'];
+      final token = data['token'].toString();
+      final role = int.parse(data['user']['role'].toString());
 
       if (role == 1 || role == 4) {
         setState(() {
-          getSnackBar(login_wrong_role);
+          getSnackBar(loginWrongRole);
         });
       } else {
         isLogged = statusLogged;
-        String? email = data['user']['email'];
-        int? userId = data['user']['id'];
+        final email = data['user']['email'].toString();
+        final userId = int.parse(data['user']['id'].toString());
 
         setState(() {
           _loginStatus = LoginStatus.signIn;
@@ -108,12 +111,12 @@ class LoginPageState extends State<LoginPage> {
       // Password and email wrong
       if (fromWhere == 'clickButton') {
         setState(() {
-          getSnackBar(login_failed);
+          getSnackBar(loginFailed);
         });
       } else {
         // Before correct email and password, but maybe user change the email and password
         setState(() {
-          getSnackBar(login_double_check);
+          getSnackBar(loginDoubleCheck);
           _loginStatus = LoginStatus.notSignIn;
           removePref();
         });
@@ -121,34 +124,44 @@ class LoginPageState extends State<LoginPage> {
     }
 
     // Hide the loading
-    Future.delayed(const Duration(seconds: 0)).then((value) {
+    Future.delayed(Duration.zero).then((value) {
       if (mounted) {
         setState(() {
           if (fromWhere == 'clickButton') pr.hide();
         });
       }
     });
+
+    return;
   }
 
-  removePref() async {
-    SharedPreferences preferences = await SharedPreferences.getInstance();
+  Future<void> removePref() async {
+    final preferences = await SharedPreferences.getInstance();
     preferences.remove("status");
     preferences.remove("email");
     preferences.remove("password");
     preferences.remove("id");
     preferences.remove("token");
+    return;
   }
 
   // Show snackBar
-  getSnackBar(String messageSnackBar) {
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> getSnackBar(
+    String messageSnackBar,
+  ) {
     return ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(messageSnackBar)));
   }
 
   // Save the data from json data
-  savePref(String? getStatus, String? getEmployeeId, String? getPassword,
-      int? getUserId, String? token) async {
-    SharedPreferences preferences = await SharedPreferences.getInstance();
+  Future<void> savePref(
+    String? getStatus,
+    String? getEmployeeId,
+    String? getPassword,
+    int? getUserId,
+    String? token,
+  ) async {
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
     setState(() {
       preferences.setString("status", getStatus!);
       preferences.setString("email", getEmployeeId!);
@@ -156,15 +169,16 @@ class LoginPageState extends State<LoginPage> {
       preferences.setInt("id", getUserId!);
       preferences.setString("token", token!);
     });
+    return;
   }
 
   // Check is there any data at Shared Preferences, is any data, means user logged
-  getPref() async {
-    SharedPreferences preferences = await SharedPreferences.getInstance();
+  Future<void> getPref() async {
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
     setState(() {
-      var getStatusSp = preferences.getString("status");
-      var getEmail = preferences.getString("email");
-      var getPassword = preferences.getString("password");
+      final getStatusSp = preferences.getString("status");
+      final getEmail = preferences.getString("email");
+      final getPassword = preferences.getString("password");
 
       if (getStatusSp == statusLogged) {
         _loginStatus = LoginStatus.doubleCheck;
@@ -177,6 +191,7 @@ class LoginPageState extends State<LoginPage> {
         _loginStatus = LoginStatus.notSignIn;
       }
     });
+    return;
   }
 
   @override
@@ -186,19 +201,26 @@ class LoginPageState extends State<LoginPage> {
     pr = ProgressDialog(context, type: ProgressDialogType.normal);
     // Style progress
     pr.style(
-        message: login_checking_progress,
-        borderRadius: 10.0,
-        backgroundColor: Colors.white,
-        progressWidget: const CircularProgressIndicator(),
-        elevation: 10.0,
-        padding: const EdgeInsets.all(10.0),
-        insetAnimCurve: Curves.easeInOut,
-        progress: 0.0,
-        maxProgress: 100.0,
-        progressTextStyle: const TextStyle(
-            color: Colors.black, fontSize: 13.0, fontWeight: FontWeight.w400),
-        messageTextStyle: const TextStyle(
-            color: Colors.black, fontSize: 19.0, fontWeight: FontWeight.w600));
+      message: loginCheckingProgress,
+      borderRadius: 10.0,
+      backgroundColor: Colors.white,
+      progressWidget: const CircularProgressIndicator(),
+      elevation: 10.0,
+      padding: const EdgeInsets.all(10.0),
+      insetAnimCurve: Curves.easeInOut,
+      progress: 0.0,
+      maxProgress: 100.0,
+      progressTextStyle: const TextStyle(
+        color: Colors.black,
+        fontSize: 13.0,
+        fontWeight: FontWeight.w400,
+      ),
+      messageTextStyle: const TextStyle(
+        color: Colors.black,
+        fontSize: 19.0,
+        fontWeight: FontWeight.w600,
+      ),
+    );
 
     switch (_loginStatus) {
       case LoginStatus.notSignIn:
@@ -207,7 +229,6 @@ class LoginPageState extends State<LoginPage> {
           backgroundColor: const Color(0xFF0E67B4),
           body: SafeArea(
             child: Column(
-              mainAxisSize: MainAxisSize.max,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Column(
@@ -222,12 +243,13 @@ class LoginPageState extends State<LoginPage> {
                       height: 20.0,
                     ),
                     Text(
-                      login_subtitle,
+                      loginSubtitle,
                       textAlign: TextAlign.center,
                       style: GoogleFonts.quicksand(
-                          color: Colors.white,
-                          fontSize: 15.0,
-                          fontWeight: FontWeight.bold),
+                        color: Colors.white,
+                        fontSize: 15.0,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -239,17 +261,26 @@ class LoginPageState extends State<LoginPage> {
                       child: ListView(
                         padding: const EdgeInsets.all(16.0),
                         children: <Widget>[
-                          inputLogin(true, email, login_label_email,
-                              login_empty_email),
+                          inputLogin(
+                            isEmail: true,
+                            email,
+                            loginLabelEmail,
+                            loginEmptyEmail,
+                          ),
                           const SizedBox(height: 20),
-                          inputLogin(false, pass, login_label_password,
-                              login_empty_password),
+                          inputLogin(
+                            pass,
+                            loginLabelPassword,
+                            loginEmptyPassword,
+                            isEmail: false,
+                          ),
                           Container(
                             margin: const EdgeInsets.only(top: 20.0),
                             width: double.infinity,
                             height: 60,
                             child: ElevatedButton(
                               onPressed: () {
+                                _key.currentState!.save();
                                 FocusScope.of(context)
                                     .requestFocus(FocusNode());
                                 check();
@@ -259,10 +290,11 @@ class LoginPageState extends State<LoginPage> {
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(18.0),
                                   side: const BorderSide(
-                                      color: Color(0xFF003D84)),
+                                    color: Color(0xFF003D84),
+                                  ),
                                 ),
                               ),
-                              child: const Text(login_button),
+                              child: const Text(loginButton),
                             ),
                           ),
                           const SizedBox(
@@ -296,14 +328,17 @@ class LoginPageState extends State<LoginPage> {
   }
 
   TextFormField inputLogin(
-      bool isEmail, String? value, String label, String messageError) {
+    String? value,
+    String label,
+    String messageError, {
+    required bool isEmail,
+  }) {
     return TextFormField(
       style: GoogleFonts.quicksand(color: Colors.white),
       validator: (e) {
-        String message;
         if (e!.isEmpty) {
-          message = messageError;
-          return message;
+          if (isEmail) return "Email cannot be empty.";
+          if (!isEmail) return "Password cannot be empty.";
         }
         return null;
       },
@@ -311,7 +346,7 @@ class LoginPageState extends State<LoginPage> {
         if (isEmail) email = e;
         if (!isEmail) pass = e;
       },
-      obscureText: !isEmail ? _secureText : false,
+      obscureText: !isEmail && _secureText,
       decoration: InputDecoration(
         labelText: label,
         hintStyle: GoogleFonts.quicksand(color: Colors.white),
@@ -335,6 +370,7 @@ class LoginPageState extends State<LoginPage> {
           ),
           borderRadius: BorderRadius.circular(8),
         ),
+        errorStyle: const TextStyle(color: Color.fromARGB(255, 255, 122, 133)),
       ),
     );
   }

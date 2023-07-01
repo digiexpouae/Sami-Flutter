@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:rflutter_alert/rflutter_alert.dart';
 
 class Utils {
-  var alertStyle = AlertStyle(
+  AlertStyle alertStyle = AlertStyle(
     animationType: AnimationType.fromTop,
     isCloseButton: false,
-    isOverlayTapDismiss: true,
     descStyle: const TextStyle(fontSize: 18.0),
     animationDuration: const Duration(milliseconds: 400),
     alertBorder: RoundedRectangleBorder(
@@ -21,8 +20,13 @@ class Utils {
   );
 
   // Show snack bar
-  void showAlertDialog(String message, String title, AlertType alertType,
-      GlobalKey<ScaffoldState> scaffoldKey, bool isAnyButton) {
+  void showAlertDialog(
+    String message,
+    String title,
+    AlertType alertType,
+    GlobalKey<ScaffoldState> scaffoldKey, {
+    required bool isAnyButton,
+  }) {
     if (isAnyButton == true) {
       Alert(
         context: scaffoldKey.currentContext!,
@@ -35,7 +39,7 @@ class Utils {
             onPressed: () => Navigator.pop(scaffoldKey.currentContext!),
             width: 120,
             child: const Text(
-              ok_text,
+              okText,
               style: TextStyle(color: Colors.white, fontSize: 20),
             ),
           )
@@ -54,10 +58,10 @@ class Utils {
   }
 
   // Get the url, and this function will check if the last is any slash (/) or not
-  getRealUrl(String url, String? path) {
+  String getRealUrl(String url, String? path) {
     String realUrl;
-    var count = url.length - 1;
-    var getLast = url[count];
+    final count = url.length - 1;
+    final getLast = url[count];
     if (getLast == '/') {
       realUrl = '$url${path!}';
     } else {
@@ -67,12 +71,18 @@ class Utils {
   }
 
   // Get date calender
-  Future<DateTime?> selectDate(BuildContext context, DateTime init, DateTime start, DateTime last) async {
+  Future<DateTime?> selectDate(
+    BuildContext context,
+    DateTime init,
+    DateTime start,
+    DateTime last,
+  ) async {
     final DateTime? picked = await showDatePicker(
-        context: context,
-        initialDate: init,
-        firstDate: start,
-        lastDate: last);
+      context: context,
+      initialDate: init,
+      firstDate: start,
+      lastDate: last,
+    );
     return picked;
   }
 }

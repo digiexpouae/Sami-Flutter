@@ -29,43 +29,58 @@ class ScanQrPageState extends State<ScanQrPage> {
   late Settings settings;
   String _isAlreadyDoSettings = 'loading';
 
-  Future scan() async {
+  Future<void> scan() async {
     try {
-      var barcode = await BarcodeScanner.scan();
+      final barcode = await BarcodeScanner.scan();
       // The value of Qr Code
       // Return the json data
       // We need replaceAll because Json from web use single-quote ({' '}) not double-quote ({" "})
       final newJsonData = barcode.rawContent.replaceAll("'", '"');
-      var data = jsonDecode(newJsonData);
+      final data = jsonDecode(newJsonData);
       // Check the type of barcode
       if (data['url'] != null && data['key'] != null) {
         // Decode the json data form QR
-        String? getUrl = data['url'];
-        String? getKey = data['key'];
+        final getUrl = data['url'].toString();
+        final getKey = data['key'].toString();
 
         // Set the url and key
         settings = Settings(url: getUrl, key: getKey);
         // Insert the settings
         insertSettings(settings);
       } else {
-        utils.showAlertDialog(format_barcode_wrong, "Error", AlertType.error,
-            _scaffoldKey, false);
+        utils.showAlertDialog(
+          formatBarcodeWrong,
+          "Error",
+          AlertType.error,
+          _scaffoldKey,
+          isAnyButton: false,
+        );
       }
     } on PlatformException catch (e) {
       setState(() {
         _isAlreadyDoSettings = 'no';
       });
       if (e.code == BarcodeScanner.cameraAccessDenied) {
-        _barcode = barcode_permission_cam_close;
+        _barcode = barcodePermissionCamClose;
         utils.showAlertDialog(
-            _barcode, "Warning", AlertType.warning, _scaffoldKey, false);
+          _barcode,
+          "Warning",
+          AlertType.warning,
+          _scaffoldKey,
+          isAnyButton: false,
+        );
       } else {
-        _barcode = '$barcode_unknown_error $e';
+        _barcode = '$barcodeUnknownError $e';
         utils.showAlertDialog(
-            _barcode, "Error", AlertType.error, _scaffoldKey, false);
+          _barcode,
+          "Error",
+          AlertType.error,
+          _scaffoldKey,
+          isAnyButton: false,
+        );
       }
     } catch (e) {
-      _barcode = '$barcode_unknown_error : $e';
+      _barcode = '$barcodeUnknownError : $e';
       if (kDebugMode) {
         print(_barcode);
       }
@@ -73,20 +88,23 @@ class ScanQrPageState extends State<ScanQrPage> {
   }
 
   // Insert the URL and KEY
-  insertSettings(Settings object) async {
+  Future<void> insertSettings(Settings object) async {
     await dbHelper.newSettings(object);
     setState(() {
       _isAlreadyDoSettings = 'yes';
       goToLoginPage();
     });
+    return;
   }
 
-  getSettings() async {
-    var checking = await dbHelper.countSettings();
-    setState(() {
-      checking > 0 ? _isAlreadyDoSettings = 'yes' : _isAlreadyDoSettings = 'no';
+  Future<void> getSettings() async {
+    final checking = await dbHelper.countSettings();
+    checking! > 0 ? _isAlreadyDoSettings = 'yes' : _isAlreadyDoSettings = 'no';
+    setState(() {});
+    if (mounted) {
       goToLoginPage();
-    });
+    }
+    return;
   }
 
   // Init for the first time
@@ -97,19 +115,21 @@ class ScanQrPageState extends State<ScanQrPage> {
   }
 
   // Show splash scree with time duration
-  splashScreen() async {
-    var duration = const Duration(seconds: 1);
+  Future<Timer> splashScreen() async {
+    const duration = Duration(seconds: 1);
     return Timer(duration, () {
       getSettings();
     });
   }
 
   // Got to main menu after scanning the QR or if user scanned the QR.
-  goToLoginPage() {
+  void goToLoginPage() {
     if (_isAlreadyDoSettings == 'yes') {
       Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => const LoginPage()));
+        MaterialPageRoute(builder: (context) => const LoginPage()),
+      );
     }
+    return;
   }
 
   @override
@@ -132,20 +152,23 @@ class ScanQrPageState extends State<ScanQrPage> {
                   height: 10.0,
                 ),
                 Text(
-                  setting_welcome_title,
+                  settingWelcomeTitle,
                   style: GoogleFonts.quicksand(
-                      fontSize: 20.0,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white),
+                    fontSize: 20.0,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(
                   height: 20.0,
                 ),
                 Text(
-                  setting_desc,
+                  settingDesc,
                   style: GoogleFonts.quicksand(
-                      fontSize: 12.0, color: Colors.grey[300]),
+                    fontSize: 12.0,
+                    color: Colors.grey[300],
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(
@@ -159,7 +182,7 @@ class ScanQrPageState extends State<ScanQrPage> {
                       borderRadius: BorderRadius.circular(18.0),
                     ),
                   ),
-                  child: const Text(button_scan),
+                  child: const Text(buttonScan),
                 ),
               ],
             ),

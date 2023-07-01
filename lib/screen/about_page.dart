@@ -9,12 +9,11 @@ class AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(about_title),
+        title: const Text(aboutTitle),
       ),
       body: Container(
         margin: const EdgeInsets.all(10.0),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             const Image(
               image: AssetImage('images/logo.png'),
@@ -24,28 +23,30 @@ class AboutPage extends StatelessWidget {
             ),
             Center(
               child: Text(
-                about_app_name,
+                aboutAppName,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.quicksand(
-                    fontSize: 20.0, fontWeight: FontWeight.bold),
+                  fontSize: 20.0,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             const SizedBox(
               height: 20.0,
             ),
             Text(
-              about_developer,
+              aboutDeveloper,
               style: GoogleFonts.quicksand(fontSize: 13.0, color: Colors.grey),
             ),
             Text(
-              about_url,
+              aboutUrl,
               style: GoogleFonts.quicksand(fontSize: 13.0, color: Colors.grey),
             ),
             const SizedBox(
               height: 20.0,
             ),
             Text(
-              about_desc,
+              aboutDesc,
               style: GoogleFonts.quicksand(fontSize: 15.0, color: Colors.grey),
               textAlign: TextAlign.center,
             ),

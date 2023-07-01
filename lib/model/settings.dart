@@ -1,12 +1,7 @@
 import 'dart:convert';
 
-Settings settingsFromJson(String str) {
-  final jsonData = json.decode(str);
-  return Settings.fromMap(jsonData);
-}
-
 String settingsToJson(Settings data) {
-  final dyn = data.toMap();
+  final dyn = data.toJson();
   return json.encode(dyn);
 }
 
@@ -17,13 +12,13 @@ class Settings {
 
   Settings({this.id, this.url, this.key});
 
-  factory Settings.fromMap(Map<String, dynamic> json) => Settings(
-        id: json["id"],
-        key: json["key"],
-        url: json["url"],
+  factory Settings.fromJson(Map<String, dynamic> json) => Settings(
+        id: int.parse(json["id"].toString()),
+        key: json["key"].toString(),
+        url: json["url"].toString(),
       );
 
-  Map<String, dynamic> toMap() => {
+  Map<String, dynamic> toJson() => {
         "id": id,
         "url": url,
         "key": key,

@@ -76,8 +76,8 @@ class AttendancePageState extends State<AttendancePage> {
   }
 
   // Check is there any data at Shared Preferences, is any data, means user logged
-  getPref() async {
-    SharedPreferences preferences = await SharedPreferences.getInstance();
+  Future<void> getPref() async {
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
     setState(() {
       getId = preferences.getInt("id");
       token = preferences.getString("token");
@@ -88,7 +88,7 @@ class AttendancePageState extends State<AttendancePage> {
   }
 
   // Get latitude longitude
-  _getCurrentLocation() {
+  void _getCurrentLocation() {
     subscription = Geolocator.getPositionStream().listen((position) {
       if (mounted) {
         setState(() {
@@ -106,12 +106,12 @@ class AttendancePageState extends State<AttendancePage> {
   }
 
   // Get address
-  _getAccuracyFromLatLng(double accuracy) async {
-    String strAccuracy = accuracy.toStringAsFixed(1);
+  Future<void> _getAccuracyFromLatLng(double accuracy) async {
+    final String strAccuracy = accuracy.toStringAsFixed(1);
     if (accuracy > setAccuracy) {
-      mAccuracy = '$strAccuracy $attendance_not_accurate';
+      mAccuracy = '$strAccuracy $attendanceNotAccurate';
     } else {
-      mAccuracy = '$strAccuracy $attendance_accurate';
+      mAccuracy = '$strAccuracy $attendanceAccurate';
     }
   }
 
@@ -124,33 +124,29 @@ class AttendancePageState extends State<AttendancePage> {
         print(error);
       }
     }
-
-    setState(() {
-      _isMockLocation = _isMockLocation;
-    });
   }
 
   // Get settings data
-  void getSettings() async {
-    var getSettings = await dbHelper.getSettings(1);
+  Future<void> getSettings() async {
+    final getSettings = await dbHelper.getSettings(1);
     setState(() {
-      getUrl = getSettings.url;
-      getKey = getSettings.key;
+      getUrl = getSettings?.url;
+      getKey = getSettings?.key;
       getAreaApi();
     });
   }
 
   // Getting area via API
-  getAreaApi() async {
+  Future<void> getAreaApi() async {
     pr.show();
     final uri = utils.getRealUrl(getUrl!, getPathArea);
-    Dio dio = contactServerViaDio();
+    final Dio dio = contactServerViaDio();
     final response = await dio.get(uri);
 
-    var data = response.data;
+    final data = response.data;
 
     if (data['message'] == 'success') {
-      dataArea = data['area'];
+      dataArea = data['area'] as List;
     } else {
       dataArea = [
         {"id": 0, "name": "No Data Area"}
@@ -162,23 +158,23 @@ class AttendancePageState extends State<AttendancePage> {
     });
   }
 
-  contactServerViaDio() {
-    Dio dio = Dio();
+  Dio contactServerViaDio() {
+    final Dio dio = Dio();
     dio.options.headers['content-Type'] = 'application/json';
     dio.options.headers["authorization"] = "Bearer ${token!}";
     return dio;
   }
 
   // Send data post via http
-  sendData() async {
+  Future<void> sendData() async {
     pr.show();
 
     // Get info for attendance
-    var dataKey = getKey;
-    var dataQuery = getQuery;
+    final dataKey = getKey;
+    final dataQuery = getQuery;
 
     // Add data to map
-    Map<String, dynamic> body = {
+    final Map<String, dynamic> body = {
       'key': dataKey,
       'worker_id': getId,
       'q': dataQuery,
@@ -189,27 +185,28 @@ class AttendancePageState extends State<AttendancePage> {
 
     // Sending the data to server
     final uri = utils.getRealUrl(getUrl!, getPath);
-    Dio dio = contactServerViaDio();
+    final Dio dio = contactServerViaDio();
 
-    FormData formData = FormData.fromMap(body);
+    final FormData formData = FormData.fromMap(body);
     final response = await dio.post(uri, data: formData);
 
-    var data = response.data;
+    final data = response.data;
 
     // Show response from server via snackBar
     if (data['message'] == 'Success!') {
       // Set the url and key
-      Attendance attendance = Attendance(
-          date: data['date'],
-          time: data['time'],
-          location: data['location'],
-          type: data['query']);
+      final Attendance attendance = Attendance(
+        date: data['date'].toString(),
+        time: data['time'].toString(),
+        location: data['location'].toString(),
+        type: data['query'].toString(),
+      );
 
       // Insert the settings
       insertAttendance(attendance);
 
       // Hide the loading
-      Future.delayed(const Duration(seconds: 0)).then((value) {
+      Future.delayed(Duration.zero).then((value) {
         if (mounted) {
           setState(() {
             subscription.cancel();
@@ -218,18 +215,19 @@ class AttendancePageState extends State<AttendancePage> {
               context: _scaffoldKey.currentContext!,
               type: AlertType.success,
               title: "Success",
-              desc: "$attendance_show_alert-$dataQuery $attendance_success_ms",
+              desc: "$attendanceShowAlert-$dataQuery $attendanceSuccessMs",
               buttons: [
                 DialogButton(
                   onPressed: () => Navigator.pushAndRemoveUntil(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => const MainMenuPage()),
+                      builder: (context) => const MainMenuPage(),
+                    ),
                     (Route<dynamic> route) => false,
                   ),
                   width: 120,
                   child: const Text(
-                    ok_text,
+                    okText,
                     style: TextStyle(color: Colors.white, fontSize: 20),
                   ),
                 )
@@ -239,63 +237,93 @@ class AttendancePageState extends State<AttendancePage> {
         }
       });
     } else if (data['message'] == 'cannot attend') {
-      Future.delayed(const Duration(seconds: 0)).then((value) {
+      Future.delayed(Duration.zero).then((value) {
         setState(() {
           pr.hide();
 
           utils.showAlertDialog(
-              outside_area, "warning", AlertType.warning, _scaffoldKey, true);
+            outsideArea,
+            "warning",
+            AlertType.warning,
+            _scaffoldKey,
+            isAnyButton: true,
+          );
         });
       });
     } else if (data['message'] == 'location not found') {
-      Future.delayed(const Duration(seconds: 0)).then((value) {
-        setState(() {
-          pr.hide();
-
-          utils.showAlertDialog(location_not_found, "warning",
-              AlertType.warning, _scaffoldKey, true);
-        });
-      });
-    } else if (data['message'] == 'already check-in') {
-      Future.delayed(const Duration(seconds: 0)).then((value) {
-        setState(() {
-          pr.hide();
-
-          utils.showAlertDialog(already_check_in, "warning", AlertType.warning,
-              _scaffoldKey, true);
-        });
-      });
-    } else if (data['message'] == 'check-in first') {
-      Future.delayed(const Duration(seconds: 0)).then((value) {
+      Future.delayed(Duration.zero).then((value) {
         setState(() {
           pr.hide();
 
           utils.showAlertDialog(
-              check_in_first, "warning", AlertType.warning, _scaffoldKey, true);
+            locationNotFound,
+            "warning",
+            AlertType.warning,
+            _scaffoldKey,
+            isAnyButton: true,
+          );
+        });
+      });
+    } else if (data['message'] == 'already check-in') {
+      Future.delayed(Duration.zero).then((value) {
+        setState(() {
+          pr.hide();
+
+          utils.showAlertDialog(
+            alreadyCheckIn,
+            "warning",
+            AlertType.warning,
+            _scaffoldKey,
+            isAnyButton: true,
+          );
+        });
+      });
+    } else if (data['message'] == 'check-in first') {
+      Future.delayed(Duration.zero).then((value) {
+        setState(() {
+          pr.hide();
+
+          utils.showAlertDialog(
+            checkInFirst,
+            "warning",
+            AlertType.warning,
+            _scaffoldKey,
+            isAnyButton: true,
+          );
         });
       });
     } else if (data['message'] == 'Error! Something Went Wrong!') {
-      Future.delayed(const Duration(seconds: 0)).then((value) {
+      Future.delayed(Duration.zero).then((value) {
         setState(() {
           pr.hide();
 
-          utils.showAlertDialog(attendance_error_server, "Error",
-              AlertType.error, _scaffoldKey, true);
+          utils.showAlertDialog(
+            attendanceErrorServer,
+            "Error",
+            AlertType.error,
+            _scaffoldKey,
+            isAnyButton: true,
+          );
         });
       });
     } else {
-      Future.delayed(const Duration(seconds: 0)).then((value) {
+      Future.delayed(Duration.zero).then((value) {
         setState(() {
           pr.hide();
 
-          utils.showAlertDialog(response.data.toString(), "Error",
-              AlertType.error, _scaffoldKey, true);
+          utils.showAlertDialog(
+            response.data.toString(),
+            "Error",
+            AlertType.error,
+            _scaffoldKey,
+            isAnyButton: true,
+          );
         });
       });
     }
   }
 
-  insertAttendance(Attendance object) async {
+  Future<void> insertAttendance(Attendance object) async {
     await dbHelper.newAttendances(object);
   }
 
@@ -338,7 +366,6 @@ class AttendancePageState extends State<AttendancePage> {
       isAuthenticated = await _localAuthentication.authenticate(
         localizedReason: "Authenticate to attending",
         options: const AuthenticationOptions(
-          useErrorDialogs: true,
           stickyAuth: true,
           biometricOnly: true,
         ),
@@ -347,12 +374,17 @@ class AttendancePageState extends State<AttendancePage> {
       if (kDebugMode) {
         print(e);
       }
-      Future.delayed(const Duration(seconds: 0)).then((value) {
+      Future.delayed(Duration.zero).then((value) {
         setState(() {
           pr.hide();
 
-          utils.showAlertDialog(empty_fingerprint, "warning", AlertType.warning,
-              _scaffoldKey, true);
+          utils.showAlertDialog(
+            emptyFingerprint,
+            "warning",
+            AlertType.warning,
+            _scaffoldKey,
+            isAnyButton: true,
+          );
         });
       });
 
@@ -367,37 +399,40 @@ class AttendancePageState extends State<AttendancePage> {
   }
 
   // This function is about checking if the user uses Mock (Fake GPS) to make attendance
-  checkMockIsNull() async {
+  Future<void> checkMockIsNull() async {
     // Check if user click button attendance
     if (clickButton!) {
       // Check mock is already get status
       if (_isMockLocation == null) {
-        Future.delayed(const Duration(seconds: 0)).then((value) {
+        Future.delayed(Duration.zero).then((value) {
           // Check if pr is showing or not
           if (!pr.isShowing()) {
             pr.show();
             pr.update(
               progress: 50.0,
-              message: check_mock,
+              message: checkMock,
               progressWidget: Container(
-                  padding: const EdgeInsets.all(8.0),
-                  child: const CircularProgressIndicator()),
+                padding: const EdgeInsets.all(8.0),
+                child: const CircularProgressIndicator(),
+              ),
               maxProgress: 100.0,
               progressTextStyle: const TextStyle(
-                  color: Colors.black,
-                  fontSize: 13.0,
-                  fontWeight: FontWeight.w400),
+                color: Colors.black,
+                fontSize: 13.0,
+                fontWeight: FontWeight.w400,
+              ),
               messageTextStyle: const TextStyle(
-                  color: Colors.black,
-                  fontSize: 19.0,
-                  fontWeight: FontWeight.w600),
+                color: Colors.black,
+                fontSize: 19.0,
+                fontWeight: FontWeight.w600,
+              ),
             );
           }
         });
       } else if (_isMockLocation == true) {
         // If there user use mock location means uses fake gps
         // Will show warning alert
-        Future.delayed(const Duration(seconds: 0)).then((value) {
+        Future.delayed(Duration.zero).then((value) {
           // Detect mock is true, mean user use fake gps
           setState(() {
             clickButton = false;
@@ -407,12 +442,17 @@ class AttendancePageState extends State<AttendancePage> {
           });
 
           utils.showAlertDialog(
-              fake_gps, "warning", AlertType.warning, _scaffoldKey, true);
+            fakeGps,
+            "warning",
+            AlertType.warning,
+            _scaffoldKey,
+            isAnyButton: true,
+          );
         });
       } else {
         // If user not use fake gps
         // Continue to check area location if already choosed
-        Future.delayed(const Duration(seconds: 0)).then((value) async {
+        Future.delayed(Duration.zero).then((value) async {
           setState(() {
             clickButton = false;
             if (pr.isShowing()) {
@@ -422,12 +462,17 @@ class AttendancePageState extends State<AttendancePage> {
 
           // Check if area is not empty
           if (_value == null) {
-            Future.delayed(const Duration(seconds: 0)).then((value) {
+            Future.delayed(Duration.zero).then((value) {
               setState(() {
                 pr.hide();
 
-                utils.showAlertDialog(select_area, "warning", AlertType.warning,
-                    _scaffoldKey, true);
+                utils.showAlertDialog(
+                  selectArea,
+                  "warning",
+                  AlertType.warning,
+                  _scaffoldKey,
+                  isAnyButton: true,
+                );
               });
             });
 
@@ -439,12 +484,17 @@ class AttendancePageState extends State<AttendancePage> {
             await _getListOfBiometricTypes();
             await _authenticateUser();
           } else {
-            Future.delayed(const Duration(seconds: 0)).then((value) {
+            Future.delayed(Duration.zero).then((value) {
               setState(() {
                 pr.hide();
 
-                utils.showAlertDialog(not_support_fingerprint, "warning",
-                    AlertType.warning, _scaffoldKey, true);
+                utils.showAlertDialog(
+                  notSupportFingerprint,
+                  "warning",
+                  AlertType.warning,
+                  _scaffoldKey,
+                  isAnyButton: true,
+                );
               });
             });
 
@@ -456,7 +506,9 @@ class AttendancePageState extends State<AttendancePage> {
   }
 
   // Show snackBar
-  getSnackBar(String messageSnackBar) {
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> getSnackBar(
+    String messageSnackBar,
+  ) {
     return ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(messageSnackBar)));
   }
@@ -464,11 +516,14 @@ class AttendancePageState extends State<AttendancePage> {
   @override
   Widget build(BuildContext context) {
     // Show progress
-    pr = ProgressDialog(context,
-        isDismissible: false, type: ProgressDialogType.normal);
+    pr = ProgressDialog(
+      context,
+      isDismissible: false,
+      type: ProgressDialogType.normal,
+    );
     // Style progress
     pr.style(
-      message: attendance_sending,
+      message: attendanceSending,
       borderRadius: 10.0,
       backgroundColor: Colors.white,
       progressWidget: const CircularProgressIndicator(),
@@ -478,9 +533,15 @@ class AttendancePageState extends State<AttendancePage> {
       progress: 0.0,
       maxProgress: 100.0,
       progressTextStyle: const TextStyle(
-          color: Colors.black, fontSize: 13.0, fontWeight: FontWeight.w400),
+        color: Colors.black,
+        fontSize: 13.0,
+        fontWeight: FontWeight.w400,
+      ),
       messageTextStyle: const TextStyle(
-          color: Colors.black, fontSize: 19.0, fontWeight: FontWeight.w600),
+        color: Colors.black,
+        fontSize: 19.0,
+        fontWeight: FontWeight.w600,
+      ),
     );
 
     // Init the query
@@ -504,18 +565,19 @@ class AttendancePageState extends State<AttendancePage> {
               child: Column(
                 children: [
                   Text(
-                    attendance_select_area,
+                    attendanceSelectArea,
                     style: GoogleFonts.quicksand(
-                        color: Colors.grey[600],
-                        fontSize: 16.0,
-                        fontWeight: FontWeight.w600),
+                      color: Colors.grey[600],
+                      fontSize: 16.0,
+                      fontWeight: FontWeight.w600,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   DropdownButton(
                     items: dataArea!.map((item) {
                       return DropdownMenuItem(
                         value: item['id'].toString(),
-                        child: Text(item['name']),
+                        child: Text(item['name'].toString()),
                       );
                     }).toList(),
                     onChanged: (dynamic newVal) {
@@ -543,20 +605,22 @@ class AttendancePageState extends State<AttendancePage> {
                     borderRadius: BorderRadius.circular(18.0),
                   ),
                 ),
-                child: Text(button_scan_attend + getQuery!),
+                child: Text(buttonScanAttend + getQuery!),
               ),
             ),
             Text(
-              '$attendance_button_info-$getQuery.',
+              '$attendanceButtonInfo-$getQuery.',
               style: GoogleFonts.quicksand(color: Colors.grey, fontSize: 12.0),
             ),
             const SizedBox(
               height: 20.0,
             ),
             Text(
-              '$attendance_accurate_info $mAccuracy $attendance_on_gps',
+              '$attendanceAccurateInfo $mAccuracy $attendanceOnGps',
               style: GoogleFonts.quicksand(
-                  color: Colors.grey[800], fontSize: 14.0),
+                color: Colors.grey[800],
+                fontSize: 14.0,
+              ),
               textAlign: TextAlign.center,
             ),
           ],
