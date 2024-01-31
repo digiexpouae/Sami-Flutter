@@ -149,7 +149,7 @@ class AttendancePageState extends State<AttendancePage> {
       dataArea = data['area'] as List;
     } else {
       dataArea = [
-        {"id": 0, "name": "No Data Area"}
+        {"id": 0, "name": "No Data Area"},
       ];
     }
 
@@ -230,7 +230,7 @@ class AttendancePageState extends State<AttendancePage> {
                     okText,
                     style: TextStyle(color: Colors.white, fontSize: 20),
                   ),
-                )
+                ),
               ],
             ).show();
           });

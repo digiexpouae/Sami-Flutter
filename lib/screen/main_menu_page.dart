@@ -258,10 +258,10 @@ class MenuState extends State<Menu> {
                             decName: mainMenuLogoutDec,
                           ),
                         ],
-                      )
+                      ),
                     ],
                   ),
-                )
+                ),
               ],
             ),
           ),

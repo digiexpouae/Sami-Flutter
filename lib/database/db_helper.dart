@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:attendancewithfingerprint/model/attendance.dart';
 import 'package:attendancewithfingerprint/model/settings.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
 class DbHelper {
@@ -24,8 +24,8 @@ class DbHelper {
 
   Future<Database> initDb() async {
     // Init name and directory of DB
-    final directory = await getApplicationDocumentsDirectory();
-    final path = directory.path + dbName;
+    final directory = await getDatabasesPath();
+    final path = join(directory, dbName);
 
     // Create, read databases
     final todoDatabase = openDatabase(path, version: 1, onCreate: _createDb);
