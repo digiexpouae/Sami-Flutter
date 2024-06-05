@@ -182,7 +182,10 @@ class ScanQrPageState extends State<ScanQrPage> {
                       borderRadius: BorderRadius.circular(18.0),
                     ),
                   ),
-                  child: const Text(buttonScan),
+                  child: const Text(
+                    buttonScan,
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ],
             ),

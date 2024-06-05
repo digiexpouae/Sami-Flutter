@@ -132,13 +132,14 @@ class AttendancePageState extends State<AttendancePage> {
     setState(() {
       getUrl = getSettings?.url;
       getKey = getSettings?.key;
-      getAreaApi();
     });
+
+    getAreaApi();
   }
 
   // Getting area via API
   Future<void> getAreaApi() async {
-    pr.show();
+    await pr.show();
     final uri = utils.getRealUrl(getUrl!, getPathArea);
     final Dio dio = contactServerViaDio();
     final response = await dio.get(uri);
@@ -146,18 +147,19 @@ class AttendancePageState extends State<AttendancePage> {
     final data = response.data;
 
     if (data['message'] == 'success') {
-      dataArea = data['area'] as List;
+      setState(() {
+        dataArea = data['area'] as List;
+      });
+
+      await pr.hide();
     } else {
       dataArea = [
         {"id": 0, "name": "No Data Area"},
       ];
     }
-
-    setState(() {
-      pr.hide();
-    });
   }
 
+  // Add header here
   Dio contactServerViaDio() {
     final Dio dio = Dio();
     dio.options.headers['content-Type'] = 'application/json';
@@ -167,7 +169,7 @@ class AttendancePageState extends State<AttendancePage> {
 
   // Send data post via http
   Future<void> sendData() async {
-    pr.show();
+    await pr.show();
 
     // Get info for attendance
     final dataKey = getKey;
@@ -206,119 +208,105 @@ class AttendancePageState extends State<AttendancePage> {
       insertAttendance(attendance);
 
       // Hide the loading
-      Future.delayed(Duration.zero).then((value) {
+      Future.delayed(Duration.zero).then((value) async {
         if (mounted) {
-          setState(() {
-            subscription.cancel();
-            pr.hide();
-            Alert(
-              context: _scaffoldKey.currentContext!,
-              type: AlertType.success,
-              title: "Success",
-              desc: "$attendanceShowAlert-$dataQuery $attendanceSuccessMs",
-              buttons: [
-                DialogButton(
-                  onPressed: () => Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const MainMenuPage(),
-                    ),
-                    (Route<dynamic> route) => false,
+          subscription.cancel();
+          await pr.hide();
+          Alert(
+            context: _scaffoldKey.currentContext!,
+            type: AlertType.success,
+            title: "Success",
+            desc: "$attendanceShowAlert-$dataQuery $attendanceSuccessMs",
+            buttons: [
+              DialogButton(
+                onPressed: () => Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MainMenuPage(),
                   ),
-                  width: 120,
-                  child: const Text(
-                    okText,
-                    style: TextStyle(color: Colors.white, fontSize: 20),
-                  ),
+                  (Route<dynamic> route) => false,
                 ),
-              ],
-            ).show();
-          });
+                width: 120,
+                child: const Text(
+                  okText,
+                  style: TextStyle(color: Colors.white, fontSize: 20),
+                ),
+              ),
+            ],
+          ).show();
         }
       });
     } else if (data['message'] == 'cannot attend') {
-      Future.delayed(Duration.zero).then((value) {
-        setState(() {
-          pr.hide();
+      Future.delayed(Duration.zero).then((value) async {
+        await pr.hide();
 
-          utils.showAlertDialog(
-            outsideArea,
-            "warning",
-            AlertType.warning,
-            _scaffoldKey,
-            isAnyButton: true,
-          );
-        });
+        utils.showAlertDialog(
+          outsideArea,
+          "warning",
+          AlertType.warning,
+          _scaffoldKey,
+          isAnyButton: true,
+        );
       });
     } else if (data['message'] == 'location not found') {
-      Future.delayed(Duration.zero).then((value) {
-        setState(() {
-          pr.hide();
+      Future.delayed(Duration.zero).then((value) async {
+        await pr.hide();
 
-          utils.showAlertDialog(
-            locationNotFound,
-            "warning",
-            AlertType.warning,
-            _scaffoldKey,
-            isAnyButton: true,
-          );
-        });
+        utils.showAlertDialog(
+          locationNotFound,
+          "warning",
+          AlertType.warning,
+          _scaffoldKey,
+          isAnyButton: true,
+        );
       });
     } else if (data['message'] == 'already check-in') {
-      Future.delayed(Duration.zero).then((value) {
-        setState(() {
-          pr.hide();
+      Future.delayed(Duration.zero).then((value) async {
+        await pr.hide();
 
-          utils.showAlertDialog(
-            alreadyCheckIn,
-            "warning",
-            AlertType.warning,
-            _scaffoldKey,
-            isAnyButton: true,
-          );
-        });
+        utils.showAlertDialog(
+          alreadyCheckIn,
+          "warning",
+          AlertType.warning,
+          _scaffoldKey,
+          isAnyButton: true,
+        );
       });
     } else if (data['message'] == 'check-in first') {
-      Future.delayed(Duration.zero).then((value) {
-        setState(() {
-          pr.hide();
+      Future.delayed(Duration.zero).then((value) async {
+        await pr.hide();
 
-          utils.showAlertDialog(
-            checkInFirst,
-            "warning",
-            AlertType.warning,
-            _scaffoldKey,
-            isAnyButton: true,
-          );
-        });
+        utils.showAlertDialog(
+          checkInFirst,
+          "warning",
+          AlertType.warning,
+          _scaffoldKey,
+          isAnyButton: true,
+        );
       });
     } else if (data['message'] == 'Error! Something Went Wrong!') {
-      Future.delayed(Duration.zero).then((value) {
-        setState(() {
-          pr.hide();
+      Future.delayed(Duration.zero).then((value) async {
+        await pr.hide();
 
-          utils.showAlertDialog(
-            attendanceErrorServer,
-            "Error",
-            AlertType.error,
-            _scaffoldKey,
-            isAnyButton: true,
-          );
-        });
+        utils.showAlertDialog(
+          attendanceErrorServer,
+          "Error",
+          AlertType.error,
+          _scaffoldKey,
+          isAnyButton: true,
+        );
       });
     } else {
-      Future.delayed(Duration.zero).then((value) {
-        setState(() {
-          pr.hide();
+      Future.delayed(Duration.zero).then((value) async {
+        await pr.hide();
 
-          utils.showAlertDialog(
-            response.data.toString(),
-            "Error",
-            AlertType.error,
-            _scaffoldKey,
-            isAnyButton: true,
-          );
-        });
+        utils.showAlertDialog(
+          data['message'],
+          "Error",
+          AlertType.error,
+          _scaffoldKey,
+          isAnyButton: true,
+        );
       });
     }
   }
@@ -404,10 +392,10 @@ class AttendancePageState extends State<AttendancePage> {
     if (clickButton!) {
       // Check mock is already get status
       if (_isMockLocation == null) {
-        Future.delayed(Duration.zero).then((value) {
+        Future.delayed(Duration.zero).then((value) async {
           // Check if pr is showing or not
           if (!pr.isShowing()) {
-            pr.show();
+            await pr.show();
             pr.update(
               progress: 50.0,
               message: checkMock,
@@ -432,14 +420,15 @@ class AttendancePageState extends State<AttendancePage> {
       } else if (_isMockLocation == true) {
         // If there user use mock location means uses fake gps
         // Will show warning alert
-        Future.delayed(Duration.zero).then((value) {
+        Future.delayed(Duration.zero).then((value) async {
           // Detect mock is true, mean user use fake gps
           setState(() {
             clickButton = false;
-            if (pr.isShowing()) {
-              pr.hide();
-            }
           });
+
+          if (pr.isShowing()) {
+            await pr.hide();
+          }
 
           utils.showAlertDialog(
             fakeGps,
@@ -455,25 +444,24 @@ class AttendancePageState extends State<AttendancePage> {
         Future.delayed(Duration.zero).then((value) async {
           setState(() {
             clickButton = false;
-            if (pr.isShowing()) {
-              pr.hide();
-            }
           });
+
+          if (pr.isShowing()) {
+            await pr.hide();
+          }
 
           // Check if area is not empty
           if (_value == null) {
-            Future.delayed(Duration.zero).then((value) {
-              setState(() {
-                pr.hide();
+            Future.delayed(Duration.zero).then((value) async {
+              await pr.hide();
 
-                utils.showAlertDialog(
-                  selectArea,
-                  "warning",
-                  AlertType.warning,
-                  _scaffoldKey,
-                  isAnyButton: true,
-                );
-              });
+              utils.showAlertDialog(
+                selectArea,
+                "warning",
+                AlertType.warning,
+                _scaffoldKey,
+                isAnyButton: true,
+              );
             });
 
             return;
@@ -484,18 +472,16 @@ class AttendancePageState extends State<AttendancePage> {
             await _getListOfBiometricTypes();
             await _authenticateUser();
           } else {
-            Future.delayed(Duration.zero).then((value) {
-              setState(() {
-                pr.hide();
+            Future.delayed(Duration.zero).then((value) async {
+              await pr.hide();
 
-                utils.showAlertDialog(
-                  notSupportFingerprint,
-                  "warning",
-                  AlertType.warning,
-                  _scaffoldKey,
-                  isAnyButton: true,
-                );
-              });
+              utils.showAlertDialog(
+                notSupportFingerprint,
+                "warning",
+                AlertType.warning,
+                _scaffoldKey,
+                isAnyButton: true,
+              );
             });
 
             return;
@@ -605,7 +591,10 @@ class AttendancePageState extends State<AttendancePage> {
                     borderRadius: BorderRadius.circular(18.0),
                   ),
                 ),
-                child: Text(buttonScanAttend + getQuery!),
+                child: Text(
+                  buttonScanAttend + getQuery!,
+                  style: const TextStyle(color: Colors.white),
+                ),
               ),
             ),
             Text(

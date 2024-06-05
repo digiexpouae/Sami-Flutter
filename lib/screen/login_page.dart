@@ -75,7 +75,7 @@ class LoginPageState extends State<LoginPage> {
   // Function communicate with the server via API
   Future<void> login(String fromWhere) async {
     final urlLogin = getUrl! + getPath;
-    if (fromWhere == 'clickButton') pr.show();
+    if (fromWhere == 'clickButton') await pr.show();
 
     final Dio dio = Dio();
     final FormData formData =
@@ -124,11 +124,9 @@ class LoginPageState extends State<LoginPage> {
     }
 
     // Hide the loading
-    Future.delayed(Duration.zero).then((value) {
+    Future.delayed(Duration.zero).then((value) async {
       if (mounted) {
-        setState(() {
-          if (fromWhere == 'clickButton') pr.hide();
-        });
+        if (fromWhere == 'clickButton') await pr.hide();
       }
     });
 
@@ -294,7 +292,10 @@ class LoginPageState extends State<LoginPage> {
                                   ),
                                 ),
                               ),
-                              child: const Text(loginButton),
+                              child: const Text(
+                                loginButton,
+                                style: TextStyle(color: Colors.white),
+                              ),
                             ),
                           ),
                           const SizedBox(
