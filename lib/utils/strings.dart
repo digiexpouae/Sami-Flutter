@@ -1,11 +1,11 @@
 // App name
-const String appName = 'Attendance Fingerprint';
+const String appName = 'Saami Attendance';
 
 // About page
 const String aboutTitle = 'About';
 const String aboutAppName = appName;
-const String aboutDeveloper = 'Developer: MuliaTech';
-const String aboutUrl = 'https://muliatech.web.id/';
+const String aboutDeveloper = 'Developer: Digiexpo';
+const String aboutUrl = 'https://www.digiexpo.ae/';
 const String aboutDesc =
     '$appName is a app focused on fast and easy way keep track of attendance of your users and access your data of your users with website base.';
 

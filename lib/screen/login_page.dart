@@ -1,6 +1,7 @@
-import 'package:attendancewithfingerprint/database/db_helper.dart';
-import 'package:attendancewithfingerprint/screen/main_menu_page.dart';
-import 'package:attendancewithfingerprint/utils/strings.dart';
+import 'package:saami_attendance/database/db_helper.dart';
+import 'package:saami_attendance/screen/main_menu_page.dart';
+import 'package:saami_attendance/services/firebase_messaging_service.dart';
+import 'package:saami_attendance/utils/strings.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -92,21 +93,50 @@ class LoginPageState extends State<LoginPage> {
     if (message == "success") {
       final token = data['token'].toString();
       final role = int.parse(data['user']['role'].toString());
+      isLogged = statusLogged;
+      final email = data['user']['email'].toString();
+      final userId = int.parse(data['user']['id'].toString());
 
-      if (role == 1 || role == 4) {
-        setState(() {
-          getSnackBar(loginWrongRole);
-        });
-      } else {
-        isLogged = statusLogged;
-        final email = data['user']['email'].toString();
-        final userId = int.parse(data['user']['id'].toString());
-
-        setState(() {
-          _loginStatus = LoginStatus.signIn;
-          savePref(isLogged, email, pass, userId, token);
-        });
+      // Get FCM token and send to server only for admin (role = 1)
+      if (role == 1) {
+        final fcmToken = await FirebaseMessagingService().getFcmToken();
+        if (fcmToken != null) {
+          try {
+            final response = await dio.post(
+              '$getUrl/api/fcm-token',
+              data: {
+                'fcm_token': fcmToken,
+                'user_id': userId,
+              },
+              options: Options(
+                headers: {
+                  'Authorization': 'Bearer $token',
+                },
+              ),
+            );
+            if (kDebugMode) {
+              print('FCM Token updated: ${response.data}');
+            }
+          } catch (e) {
+            if (kDebugMode) {
+              print('Error updating FCM token: $e');
+            }
+          }
+        }
       }
+
+      setState(() {
+        _loginStatus = LoginStatus.signIn;
+        savePref(isLogged, email, pass, userId, token, role);
+      });
+    } else if (data['message'] == 'deactivated') {
+      setState(() {
+        getSnackBar(
+          "Your account is deactivated. Please contact your administrator.",
+        );
+        _loginStatus = LoginStatus.notSignIn;
+        removePref();
+      });
     } else {
       // Password and email wrong
       if (fromWhere == 'clickButton') {
@@ -140,6 +170,7 @@ class LoginPageState extends State<LoginPage> {
     preferences.remove("password");
     preferences.remove("id");
     preferences.remove("token");
+    preferences.remove("role");
     return;
   }
 
@@ -158,6 +189,7 @@ class LoginPageState extends State<LoginPage> {
     String? getPassword,
     int? getUserId,
     String? token,
+    int? getRole,
   ) async {
     final SharedPreferences preferences = await SharedPreferences.getInstance();
     setState(() {
@@ -166,6 +198,7 @@ class LoginPageState extends State<LoginPage> {
       preferences.setString("password", getPassword!);
       preferences.setInt("id", getUserId!);
       preferences.setString("token", token!);
+      preferences.setInt("role", getRole!);
     });
     return;
   }
@@ -224,7 +257,7 @@ class LoginPageState extends State<LoginPage> {
       case LoginStatus.notSignIn:
         return Scaffold(
           key: _scaffoldKey,
-          backgroundColor: const Color(0xFF0E67B4),
+          // backgroundColor: const Color(0xFF0E67B4),
           body: SafeArea(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -244,7 +277,7 @@ class LoginPageState extends State<LoginPage> {
                       loginSubtitle,
                       textAlign: TextAlign.center,
                       style: GoogleFonts.quicksand(
-                        color: Colors.white,
+                        color: const Color.fromARGB(255, 47, 41, 41),
                         fontSize: 15.0,
                         fontWeight: FontWeight.bold,
                       ),
@@ -288,7 +321,7 @@ class LoginPageState extends State<LoginPage> {
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(18.0),
                                   side: const BorderSide(
-                                    color: Color(0xFF003D84),
+                                    color: Color.fromARGB(255, 47, 41, 41),
                                   ),
                                 ),
                               ),
@@ -314,10 +347,10 @@ class LoginPageState extends State<LoginPage> {
         return const MainMenuPage();
       case LoginStatus.doubleCheck:
         return Scaffold(
-          backgroundColor: Colors.blue,
+          // backgroundColor: Colors.blue,
           key: _scaffoldKey,
           body: Container(
-            color: const Color(0xFF0E67B4),
+            color: const Color.fromARGB(255, 255, 255, 255),
             child: const Center(
               child: Image(
                 image: AssetImage('images/logo_color.png'),
@@ -335,7 +368,7 @@ class LoginPageState extends State<LoginPage> {
     required bool isEmail,
   }) {
     return TextFormField(
-      style: GoogleFonts.quicksand(color: Colors.white),
+      style: GoogleFonts.quicksand(color: Colors.black),
       validator: (e) {
         if (e!.isEmpty) {
           if (isEmail) return "Email cannot be empty.";
@@ -350,18 +383,22 @@ class LoginPageState extends State<LoginPage> {
       obscureText: !isEmail && _secureText,
       decoration: InputDecoration(
         labelText: label,
-        hintStyle: GoogleFonts.quicksand(color: Colors.white),
-        labelStyle: const TextStyle(color: Colors.white),
+        hintStyle:
+            GoogleFonts.quicksand(color: const Color.fromARGB(255, 47, 41, 41)),
+        labelStyle: const TextStyle(color: Color.fromARGB(255, 47, 41, 41)),
         suffixIcon: !isEmail
             ? IconButton(
                 onPressed: showHide,
-                color: Colors.white,
+                color: const Color.fromARGB(255, 47, 41, 41),
                 icon:
                     Icon(_secureText ? Icons.visibility_off : Icons.visibility),
               )
             : null,
         focusedBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.white, width: 2.0),
+          borderSide: const BorderSide(
+            color: Color.fromARGB(255, 47, 41, 41),
+            width: 2.0,
+          ),
           borderRadius: BorderRadius.circular(25.0),
         ),
         enabledBorder: OutlineInputBorder(

@@ -4,6 +4,8 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Saami Attendance</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -11,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Attendance with Fingerprint</string>
+	<string>saami_attendance</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -29,14 +31,16 @@
 	</dict>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>This app not need apple music permissions.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>This identifier will be used to deliver personalized ads to you.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>This app not need calender permissions.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Camera permission is required for barcode scanning.</string>
+	<string>This app needs camera access to scan QR codes</string>
 	<key>NSContactsUsageDescription</key>
 	<string>This app not need contact permissions.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Please authorize to use the app</string>
+	<string>Why is my app authenticating using face id?</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>This app needs access to location when open and in the background.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
@@ -47,8 +51,10 @@
 	<string>Microphone permission is required for the take video.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>This app not need motion permissions.</string>
+	<key>NSNotificationUsageDescription</key>
+	<string>This app needs notification permission for attendance updates</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose image permission is required for the photo profile.</string>
+	<string>This app needs photos access to get QR code from photo library</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>This app not need peech recognition permissions.</string>
 	<key>UILaunchStoryboardName</key>
@@ -74,5 +80,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+		<string>location</string>
+	</array>
 </dict>
 </plist>

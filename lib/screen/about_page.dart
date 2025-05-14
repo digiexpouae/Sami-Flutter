@@ -1,4 +1,4 @@
-import 'package:attendancewithfingerprint/utils/strings.dart';
+import 'package:saami_attendance/utils/strings.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 

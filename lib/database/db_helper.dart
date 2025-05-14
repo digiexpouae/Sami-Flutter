@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:attendancewithfingerprint/model/attendance.dart';
-import 'package:attendancewithfingerprint/model/settings.dart';
+import 'package:saami_attendance/model/attendance.dart';
+import 'package:saami_attendance/model/settings.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 

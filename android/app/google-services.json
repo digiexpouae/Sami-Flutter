@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1086371069486",
+    "project_id": "attendancefingerprint-e718f",
+    "storage_bucket": "attendancefingerprint-e718f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1086371069486:android:286084abd1ff387f0c29bf",
+        "android_client_info": {
+          "package_name": "ae.digiexpo.attendancefingerprint"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAfdt74zEL2ItHXG3wj602rwzO5PJIwgls"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

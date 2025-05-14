@@ -1,17 +1,22 @@
-import 'package:attendancewithfingerprint/screen/attendance_page.dart';
-import 'package:attendancewithfingerprint/screen/login_page.dart';
-import 'package:attendancewithfingerprint/screen/report_page.dart';
-import 'package:attendancewithfingerprint/screen/setting_page.dart';
-import 'package:attendancewithfingerprint/utils/single_menu.dart';
-import 'package:attendancewithfingerprint/utils/strings.dart';
+import 'package:saami_attendance/screen/attendance_page.dart';
+import 'package:saami_attendance/screen/login_page.dart';
+import 'package:saami_attendance/screen/report_page.dart';
+import 'package:saami_attendance/screen/setting_page.dart';
+import 'package:saami_attendance/utils/single_menu.dart';
+import 'package:saami_attendance/utils/strings.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_background_service/flutter_background_service.dart';
+import 'dart:io' show Platform;
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 
 import 'about_page.dart';
+import '../services/background_service.dart';
 
 class MainMenuPage extends StatelessWidget {
   const MainMenuPage({super.key});
@@ -36,48 +41,144 @@ class MenuState extends State<Menu> {
   void initState() {
     _getPermission();
     getPref();
+    _initializeBackgroundService();
     super.initState();
   }
 
+  Future<void> _initializeBackgroundService() async {
+    try {
+      // Check if service is already running
+      final service = FlutterBackgroundService();
+      final isRunning = await service.isRunning();
+
+      if (!isRunning) {
+        // Initialize and start the service
+        await initializeService();
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error initializing background service: $e');
+      }
+    }
+  }
+
   Future<void> _getPermission() async {
-    getPermissionAttendance();
+    await getPermissionAttendance();
   }
 
   Future<void> getPermissionAttendance() async {
-    await [
-      Permission.camera,
-      Permission.location,
-      Permission.locationWhenInUse,
-    ].request().then((value) {
-      _determinePosition();
-    });
+    try {
+      // Request location permissions
+      final locationStatus = await Permission.location.request();
+      final locationWhenInUseStatus =
+          await Permission.locationWhenInUse.request();
+
+      if (kDebugMode) {
+        print('Location permission status: $locationStatus');
+        print('Location when in use status: $locationWhenInUseStatus');
+      }
+
+      if (locationStatus.isDenied || locationWhenInUseStatus.isDenied) {
+        getSnackBar(
+          'Location permissions are required for attendance tracking',
+        );
+        return;
+      }
+
+      if (locationStatus.isPermanentlyDenied ||
+          locationWhenInUseStatus.isPermanentlyDenied) {
+        getSnackBar(
+          'Location permissions are permanently denied. Please enable them in settings',
+        );
+        return;
+      }
+
+      // Request camera permission
+      final cameraStatus = await Permission.camera.request();
+      if (kDebugMode) {
+        print('Camera permission status: $cameraStatus');
+      }
+
+      if (cameraStatus.isDenied) {
+        getSnackBar('Camera permission is required for QR code scanning');
+        return;
+      }
+
+      if (cameraStatus.isPermanentlyDenied) {
+        getSnackBar(
+          'Camera permission is permanently denied. Please enable it in settings',
+        );
+        return;
+      }
+
+      // Request App Tracking Transparency for iOS
+      if (Platform.isIOS) {
+        try {
+          final status =
+              await AppTrackingTransparency.trackingAuthorizationStatus;
+          if (status == TrackingStatus.notDetermined) {
+            // Wait for user to make a choice
+            await Future.delayed(const Duration(milliseconds: 200));
+            final trackingStatus =
+                await AppTrackingTransparency.requestTrackingAuthorization();
+            if (kDebugMode) {
+              print('Tracking status: $trackingStatus');
+            }
+          }
+        } catch (e) {
+          if (kDebugMode) {
+            print('Error requesting tracking authorization: $e');
+          }
+        }
+      }
+
+      // If all permissions are granted, initialize location
+      await _determinePosition();
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error requesting permissions: $e');
+      }
+      getSnackBar('Error requesting permissions: $e');
+    }
   }
 
   Future<Position> _determinePosition() async {
-    bool serviceEnabled;
-    LocationPermission permission;
+    try {
+      bool serviceEnabled;
+      LocationPermission permission;
 
-    // Test if location services are enabled.
-    serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      getSnackBar('Location services are disabled.');
-    }
-
-    permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        getSnackBar('Location permissions are denied');
+      // Test if location services are enabled.
+      serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        getSnackBar(
+          'Location services are disabled. Please enable them in settings',
+        );
+        throw Exception('Location services are disabled');
       }
-    }
 
-    if (permission == LocationPermission.deniedForever) {
-      getSnackBar(
-        'Location permissions are permanently denied, we cannot request permissions.',
-      );
-    }
+      permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          getSnackBar('Location permissions are denied');
+          throw Exception('Location permissions are denied');
+        }
+      }
 
-    return Geolocator.getCurrentPosition();
+      if (permission == LocationPermission.deniedForever) {
+        getSnackBar(
+          'Location permissions are permanently denied. Please enable them in settings',
+        );
+        throw Exception('Location permissions are permanently denied');
+      }
+
+      return await Geolocator.getCurrentPosition();
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error determining position: $e');
+      }
+      rethrow;
+    }
   }
 
   // Show snackBar
@@ -96,6 +197,8 @@ class MenuState extends State<Menu> {
       preferences.remove("email");
       preferences.remove("password");
       preferences.remove("id");
+      preferences.remove("token");
+      preferences.remove("role");
 
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => const LoginPage()),
@@ -130,7 +233,7 @@ class MenuState extends State<Menu> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey.withOpacity(0.6),
+                        color: Colors.grey.withAlpha(153),
                         spreadRadius: 5,
                         blurRadius: 10,
                         offset: const Offset(0, 4),

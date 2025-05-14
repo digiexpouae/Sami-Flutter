@@ -10,7 +10,11 @@ class Settings {
   String? url;
   String? key;
 
-  Settings({this.id, this.url, this.key});
+  Settings({
+    this.id,
+    this.url,
+    this.key,
+  });
 
   factory Settings.fromJson(Map<String, dynamic> json) => Settings(
         id: int.parse(json["id"].toString()),
@@ -23,4 +27,20 @@ class Settings {
         "url": url,
         "key": key,
       };
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'url': url,
+      'key': key,
+    };
+  }
+
+  factory Settings.fromMap(Map<String, dynamic> map) {
+    return Settings(
+      id: map['id'],
+      url: map['url'],
+      key: map['key'],
+    );
+  }
 }
