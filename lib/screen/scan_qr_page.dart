@@ -38,11 +38,11 @@ class ScanQrPageState extends State<ScanQrPage> {
 
   Future<void> scanFromCamera() async {
     try {
-      // final barcode = await barcode_scan2.BarcodeScanner.scan();
-      // processBarcode(barcode.rawContent);
-      const barcode =
-          "{'url':'https://admin.saamitradestar.com', 'key':'jGJ7fsHVNlTDUWGVVBmTRZeBNiIqeZgozcC6Uy7C'}";
-      processBarcode(barcode);
+      final barcode = await barcode_scan2.BarcodeScanner.scan();
+      processBarcode(barcode.rawContent);
+      // const barcode =
+      //     "{'url':'https://admin.saamitradestar.com', 'key':'jGJ7fsHVNlTDUWGVVBmTRZeBNiIqeZgozcC6Uy7C'}";
+      // processBarcode(barcode);
     } on PlatformException catch (e) {
       setState(() {
         _isAlreadyDoSettings = 'no';
