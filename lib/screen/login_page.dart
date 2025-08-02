@@ -2,6 +2,7 @@ import 'package:saami_attendance/database/db_helper.dart';
 import 'package:saami_attendance/screen/main_menu_page.dart';
 import 'package:saami_attendance/services/firebase_messaging_service.dart';
 import 'package:saami_attendance/utils/strings.dart';
+import 'package:saami_attendance/utils/device_info_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -79,78 +80,116 @@ class LoginPageState extends State<LoginPage> {
     if (fromWhere == 'clickButton') await pr.show();
 
     final Dio dio = Dio();
-    final FormData formData =
-        FormData.fromMap({"email": email, "password": pass});
-    final response = await dio.post(urlLogin, data: formData);
 
-    // Return the json data
-    final dynamic data = response.data;
+    // Get device info
+    final deviceInfo = await DeviceInfoService.getDeviceInfo();
 
-    // Get the message data from json
-    final message = data['message'].toString();
+    final FormData formData = FormData.fromMap({
+      "email": email,
+      "password": pass,
+      "device_id": deviceInfo['device_id'],
+      "device_name": deviceInfo['device_name'],
+      "device_model": deviceInfo['device_model'],
+      "platform": deviceInfo['platform'],
+      "app_version": deviceInfo['app_version'],
+    });
 
-    // Check if success
-    if (message == "success") {
-      final token = data['token'].toString();
-      final role = int.parse(data['user']['role'].toString());
-      isLogged = statusLogged;
-      final email = data['user']['email'].toString();
-      final userId = int.parse(data['user']['id'].toString());
+    try {
+      final response = await dio.post(urlLogin, data: formData);
 
-      // Get FCM token and send to server only for admin (role = 1)
-      if (role == 1) {
-        final fcmToken = await FirebaseMessagingService().getFcmToken();
-        if (fcmToken != null) {
-          try {
-            final response = await dio.post(
-              '$getUrl/api/fcm-token',
-              data: {
-                'fcm_token': fcmToken,
-                'user_id': userId,
-              },
-              options: Options(
-                headers: {
-                  'Authorization': 'Bearer $token',
+      // Return the json data
+      final dynamic data = response.data;
+
+      // Get the message data from json
+      final message = data['message'].toString();
+
+      // Check if success
+      if (message == "success") {
+        final token = data['token'].toString();
+        final role = int.parse(data['user']['role'].toString());
+        isLogged = statusLogged;
+        final email = data['user']['email'].toString();
+        final userId = int.parse(data['user']['id'].toString());
+
+        // Get FCM token and send to server only for admin (role = 1)
+        if (role == 1) {
+          final fcmToken = await FirebaseMessagingService().getFcmToken();
+          if (fcmToken != null) {
+            try {
+              final response = await dio.post(
+                '$getUrl/api/fcm-token',
+                data: {
+                  'fcm_token': fcmToken,
+                  'user_id': userId,
                 },
-              ),
-            );
-            if (kDebugMode) {
-              print('FCM Token updated: ${response.data}');
-            }
-          } catch (e) {
-            if (kDebugMode) {
-              print('Error updating FCM token: $e');
+                options: Options(
+                  headers: {
+                    'Authorization': 'Bearer $token',
+                  },
+                ),
+              );
+              if (kDebugMode) {
+                print('FCM Token updated: ${response.data}');
+              }
+            } catch (e) {
+              if (kDebugMode) {
+                print('Error updating FCM token: $e');
+              }
             }
           }
         }
-      }
 
-      setState(() {
-        _loginStatus = LoginStatus.signIn;
-        savePref(isLogged, email, pass, userId, token, role);
-      });
-    } else if (data['message'] == 'deactivated') {
-      setState(() {
-        getSnackBar(
-          "Your account is deactivated. Please contact your administrator.",
-        );
-        _loginStatus = LoginStatus.notSignIn;
-        removePref();
-      });
-    } else {
-      // Password and email wrong
-      if (fromWhere == 'clickButton') {
         setState(() {
-          getSnackBar(loginFailed);
+          _loginStatus = LoginStatus.signIn;
+          savePref(isLogged, email, pass, userId, token, role);
         });
-      } else {
-        // Before correct email and password, but maybe user change the email and password
+      } else if (data['message'] == 'deactivated') {
         setState(() {
-          getSnackBar(loginDoubleCheck);
+          getSnackBar(
+            "Your account is deactivated. Please contact your administrator.",
+          );
           _loginStatus = LoginStatus.notSignIn;
           removePref();
         });
+      } else if (data['message'] == 'device_limit_exceeded') {
+        setState(() {
+          getSnackBar(
+            data['error'] ??
+                "This account is already logged in on another device. Please logout from the current device first before logging in on a new device.",
+          );
+          _loginStatus = LoginStatus.notSignIn;
+          removePref();
+        });
+      } else if (data['message'] == 'device_id_required') {
+        setState(() {
+          getSnackBar(data['error'] ?? "Device ID is required for login.");
+          _loginStatus = LoginStatus.notSignIn;
+          removePref();
+        });
+      } else {
+        // Password and email wrong
+        if (fromWhere == 'clickButton') {
+          setState(() {
+            getSnackBar(loginFailed);
+          });
+        } else {
+          // Before correct email and password, but maybe user change the email and password
+          setState(() {
+            getSnackBar(loginDoubleCheck);
+            _loginStatus = LoginStatus.notSignIn;
+            removePref();
+          });
+        }
       }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Login error: $e');
+      }
+      setState(() {
+        getSnackBar("An error occurred during login. Please try again.");
+        _loginStatus = LoginStatus.notSignIn;
+        removePref();
+      });
     }
 
     // Hide the loading

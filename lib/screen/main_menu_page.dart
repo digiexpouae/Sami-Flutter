@@ -4,6 +4,7 @@ import 'package:saami_attendance/screen/report_page.dart';
 import 'package:saami_attendance/screen/setting_page.dart';
 import 'package:saami_attendance/utils/single_menu.dart';
 import 'package:saami_attendance/utils/strings.dart';
+import 'package:saami_attendance/services/logout_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -191,6 +192,9 @@ class MenuState extends State<Menu> {
 
   // Function sign out
   Future<void> _signOut() async {
+    // Call logout service to deactivate device
+    await LogoutService.logout();
+
     final SharedPreferences preferences = await SharedPreferences.getInstance();
     setState(() {
       preferences.remove("status");
